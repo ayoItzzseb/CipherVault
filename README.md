@@ -24,6 +24,20 @@ CipherVault brings several encryption formats and a SHA/HMAC workbench into one 
 
 The hosted application is available at **[ayoItzzseb.github.io/CipherVault](https://ayoItzzseb.github.io/CipherVault/)**. It is published from the repository's `main` branch using GitHub Pages. Use a current browser over HTTPS for Web Crypto API support.
 
+## Screenshots
+
+A look at CipherVault's main workspaces:
+
+<p align="center">
+  <img src="Screenshot%202026-12-11%20044528.png" alt="CipherVault encryption workspace" width="32%" />
+  <img src="Screenshot%202026-12-11%20044538.png" alt="CipherVault decryption workspace" width="32%" />
+  <img src="Screenshot%202026-12-11%20044543.png" alt="CipherVault SHA hash lab" width="32%" />
+</p>
+
+<p align="center">
+  <sub>Encrypt · Decrypt · SHA Hash Lab</sub>
+</p>
+
 ## Features
 
 ### Encryption and decryption
@@ -211,9 +225,12 @@ See [SECURITY.md](SECURITY.md) for security reporting guidance.
 
 ```text
 CipherVault/
-├── index.html       # Browser application
-├── README.md        # Features and usage guide
-├── SECURITY.md      # Security scope and reporting
+├── index.html                         # Browser application
+├── Screenshot 2026-12-11 044528.png   # Encryption workspace screenshot
+├── Screenshot 2026-12-11 044538.png   # Decryption workspace screenshot
+├── Screenshot 2026-12-11 044543.png   # SHA Hash Lab screenshot
+├── README.md                          # Features and usage guide
+├── SECURITY.md                        # Security scope and reporting
 └── .gitignore
 ```
 
