@@ -233,17 +233,18 @@ Pull requests should describe the change, explain how it was tested, and call ou
 
 ```text
 CipherVault/
-├── index.html                         # Browser application
-├── assets/encrypt.png   # Encryption workspace screenshot
-├── assets/decrypt.png   # Decryption workspace screenshot
-├── assets/hash-lab.png   # SHA Hash Lab screenshot
+├── assets/
+│   ├── encrypt.png                     # Encryption workspace screenshot
+│   ├── decrypt.png                     # Decryption workspace screenshot
+│   └── hash-lab.png                    # SHA Hash Lab screenshot
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── bug_report.yml              # Structured bug reports
 │   │   └── feature_request.yml         # Feature suggestions
-│   └── PULL_REQUEST_TEMPLATE.md       # Contribution checklist
-├── README.md                          # Features and usage guide
-├── SECURITY.md                        # Security scope and reporting
+│   └── PULL_REQUEST_TEMPLATE.md        # Contribution checklist
+├── index.html                          # Browser application
+├── README.md                           # Features and usage guide
+├── SECURITY.md                         # Security scope and reporting
 └── .gitignore
 ```
 
