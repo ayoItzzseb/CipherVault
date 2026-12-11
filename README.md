@@ -220,6 +220,7 @@ Do not use a fast general-purpose hash such as SHA-256 or SHA-3 directly as a pa
 - CBC and CTR without a verified MAC do not provide integrity. CipherVault's CTR-HMAC option is an authenticated encrypt-then-MAC construction.
 - The app performs cryptographic operations in the browser and does not require an application server. However, the current page loads Tailwind Play CDN as a third-party JavaScript dependency. That script executes in the page context and can access the page DOM, including values entered into the app. Do not enter high-value or sensitive secrets into the hosted build until this runtime dependency is removed or replaced with a reviewed, self-hosted stylesheet.
 - Avoid shared or public computers for sensitive material. Clear the page and close the browser when finished.
+- ChaCha20-Poly1305 and SHA3-256 currently use custom JavaScript implementations rather than native Web Crypto primitives; these implementations have not received an independent cryptographic audit. Built-in test success is not a security certification.
 - This is a personal software project, not a formally audited cryptographic product. Do not rely on it as the sole protection for high-value or regulated data.
 
 See [SECURITY.md](SECURITY.md) for security reporting guidance.

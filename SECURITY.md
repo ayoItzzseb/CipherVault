@@ -10,6 +10,7 @@ The application performs its cryptographic operations in the browser and does no
 
 - Prefer authenticated encryption such as AES-256-GCM or ChaCha20-Poly1305 for new data.
 - The AES-256-CTR + HMAC-SHA256 mode uses encrypt-then-MAC and verifies the authentication code before decryption.
+- ChaCha20-Poly1305 and SHA3-256 currently use custom JavaScript implementations rather than native Web Crypto primitives. They have not received an independent cryptographic audit; passing built-in tests does not establish a formal security guarantee.
 - OpenSSL Salted__ AES-256-CBC and Universal Web AES-256-CBC are compatibility modes. CBC does not authenticate ciphertext.
 - XOR + Vigenère is educational only.
 - SHA-1 is included for legacy/learning purposes and should not be used for new security-sensitive applications.
