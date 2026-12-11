@@ -2,6 +2,8 @@
 
 **A browser-based encryption, decryption, file-locking, and hash analysis studio.**
 
+> **Live app:** [Open CipherVault](https://ayoItzzseb.github.io/CipherVault/) · **Source:** [GitHub repository](https://github.com/ayoItzzseb/CipherVault)
+
 CipherVault brings several encryption formats and a SHA/HMAC workbench into one dark, local-first interface. It is designed for experimenting with cryptographic formats, protecting files, checking digests, and learning how common cryptographic building blocks differ.
 
 > **Current repository contents:** the browser application is provided as `index.html`. A separate Windows desktop application (`ciphervault_desktop.py`) is not included in this repository yet.
@@ -9,6 +11,7 @@ CipherVault brings several encryption formats and a SHA/HMAC workbench into one 
 ## Contents
 
 - [Features](#features)
+- [Live demo](#live-demo)
 - [Getting started](#getting-started)
 - [How to use CipherVault](#how-to-use-ciphervault)
 - [Encryption methods](#encryption-methods)
@@ -16,6 +19,10 @@ CipherVault brings several encryption formats and a SHA/HMAC workbench into one 
 - [Compatibility notes](#compatibility-notes)
 - [Security notes](#security-notes)
 - [Technology](#technology)
+
+## Live demo
+
+The hosted application is available at **[ayoItzzseb.github.io/CipherVault](https://ayoItzzseb.github.io/CipherVault/)**. It is published from the repository's `main` branch using GitHub Pages. Use a current browser over HTTPS for Web Crypto API support.
 
 ## Features
 
@@ -62,15 +69,9 @@ CipherVault is a static browser application. No package installation or build st
 
 ### Option 1: Use the hosted version
 
-Once GitHub Pages is enabled for this repository:
+Open the live application: **[CipherVault](https://ayoItzzseb.github.io/CipherVault/)**.
 
-1. Open the repository's **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select the `main` branch and the `/ (root)` folder.
-4. Save, then wait for GitHub Pages to publish the site.
-5. Open the Pages URL shown in that section.
-
-The application uses the browser's Web Crypto API. Use a modern browser over HTTPS or localhost.
+The site is published with GitHub Pages from the `main` branch. The application uses the browser's Web Crypto API, so use a modern browser over HTTPS or localhost.
 
 ### Option 2: Run it locally
 
