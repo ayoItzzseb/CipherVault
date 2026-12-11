@@ -248,11 +248,15 @@ CipherVault/
 │   ├── decrypt.png                     # Decryption workspace screenshot
 │   └── hash-lab.png                    # SHA Hash Lab screenshot
 ├── .github/
+│   ├── workflows/
+│   │   └── validate.yml                # Automated repository checks
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── bug_report.yml              # Structured bug reports
-│   │   └── feature_request.yml         # Feature suggestions
+│   │   └── feature_request.yml          # Feature suggestions
 │   └── PULL_REQUEST_TEMPLATE.md        # Contribution checklist
-├── scripts/\n│   └── validate.mjs                    # Dependency-free repository checks\n├── index.html                          # Browser application
+├── scripts/
+│   └── validate.mjs                    # Dependency-free repository checks
+├── index.html                          # Browser application
 ├── README.md                           # Features and usage guide
 ├── SECURITY.md                         # Security scope and reporting
 └── .gitignore
