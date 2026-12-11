@@ -4,7 +4,7 @@
 
 > **Live app:** [Open CipherVault](https://ayoItzzseb.github.io/CipherVault/) · **Source:** [GitHub repository](https://github.com/ayoItzzseb/CipherVault)
 
-CipherVault brings several encryption formats and a SHA/HMAC workbench into one dark, local-first interface. It is designed for experimenting with cryptographic formats, protecting files, checking digests, and learning how common cryptographic building blocks differ.
+CipherVault brings several encryption formats and a SHA/HMAC workbench into one dark, client-side interface. It is designed for experimenting with cryptographic formats, protecting files, checking digests, and learning how common cryptographic building blocks differ.
 
 > **Current repository contents:** the browser application is provided as `index.html`. A separate Windows desktop application (`ciphervault_desktop.py`) is not included in this repository yet.
 
@@ -111,7 +111,7 @@ You can also open `index.html` directly, but a localhost server is the more reli
 
 - A current version of Chrome, Edge, Firefox, or another browser with Web Crypto API support.
 - HTTPS or localhost for reliable Web Crypto API access.
-- Internet access for the Tailwind CSS CDN used by the current page styling.
+- Internet access for the Tailwind Play CDN JavaScript currently used to generate the page styling. This is a runtime third-party code dependency, not just a stylesheet download.
 
 ## How to use CipherVault
 
@@ -170,6 +170,16 @@ A plain SHA digest is not a keyed authenticity check. Use HMAC when you need a k
 
 Open **Ciphers vs. SHA & Benchmark** and select **Run Self-Test & Benchmark**. This exercises the built-in test cases and reports a browser-side SHA-256 benchmark. A passing self-test is useful evidence that those test vectors and round trips work in your current browser; it is not a formal cryptographic audit.
 
+## Project validation
+
+The repository includes a dependency-free Node.js validation script and a GitHub Actions workflow. To run the same checks locally, install Node.js 22 or later and run:
+
+```bash
+node scripts/validate.mjs
+```
+
+The checks verify inline JavaScript syntax, duplicate HTML IDs, statically referenced element IDs, and the README screenshot paths. They are repository-integrity checks, not cryptographic security tests or a formal audit.
+
 ## Encryption methods
 
 ### Recommended for new data
@@ -208,7 +218,7 @@ Do not use a fast general-purpose hash such as SHA-256 or SHA-3 directly as a pa
 - Share passwords and private keys separately from ciphertext.
 - Do not use XOR/Vigenère or SHA-1 for real-world security.
 - CBC and CTR without a verified MAC do not provide integrity. CipherVault's CTR-HMAC option is an authenticated encrypt-then-MAC construction.
-- The app performs cryptographic operations in the browser and does not require an application server. The page currently loads Tailwind CSS from a third-party CDN, so the browser still makes a network request for styling.
+- The app performs cryptographic operations in the browser and does not require an application server. However, the current page loads Tailwind Play CDN as a third-party JavaScript dependency. That script executes in the page context and can access the page DOM, including values entered into the app. Do not enter high-value or sensitive secrets into the hosted build until this runtime dependency is removed or replaced with a reviewed, self-hosted stylesheet.
 - Avoid shared or public computers for sensitive material. Clear the page and close the browser when finished.
 - This is a personal software project, not a formally audited cryptographic product. Do not rely on it as the sole protection for high-value or regulated data.
 
@@ -242,7 +252,7 @@ CipherVault/
 │   │   ├── bug_report.yml              # Structured bug reports
 │   │   └── feature_request.yml         # Feature suggestions
 │   └── PULL_REQUEST_TEMPLATE.md        # Contribution checklist
-├── index.html                          # Browser application
+├── scripts/\n│   └── validate.mjs                    # Dependency-free repository checks\n├── index.html                          # Browser application
 ├── README.md                           # Features and usage guide
 ├── SECURITY.md                         # Security scope and reporting
 └── .gitignore
