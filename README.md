@@ -214,6 +214,14 @@ Do not use a fast general-purpose hash such as SHA-256 or SHA-3 directly as a pa
 
 See [SECURITY.md](SECURITY.md) for security reporting guidance.
 
+## Contributing
+
+Bug reports and feature ideas can be submitted through the repository's GitHub issue templates. Please include reproducible steps and use harmless sample data only.
+
+Do not post passwords, private keys, personal information, or sensitive ciphertext in public issues or pull requests. Suspected security vulnerabilities should be reported privately using the process in [SECURITY.md](SECURITY.md).
+
+Pull requests should describe the change, explain how it was tested, and call out any cryptographic or compatibility impact. Cryptographic changes should never be presented as formally audited solely because tests pass.
+
 ## Technology
 
 - HTML, CSS, and vanilla JavaScript.
@@ -229,6 +237,11 @@ CipherVault/
 ├── Screenshot 2026-12-11 044528.png   # Encryption workspace screenshot
 ├── Screenshot 2026-12-11 044538.png   # Decryption workspace screenshot
 ├── Screenshot 2026-12-11 044543.png   # SHA Hash Lab screenshot
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── bug_report.yml              # Structured bug reports
+│   │   └── feature_request.yml         # Feature suggestions
+│   └── PULL_REQUEST_TEMPLATE.md       # Contribution checklist
 ├── README.md                          # Features and usage guide
 ├── SECURITY.md                        # Security scope and reporting
 └── .gitignore
