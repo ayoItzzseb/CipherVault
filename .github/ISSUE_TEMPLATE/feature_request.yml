@@ -1,0 +1,40 @@
+name: Feature request
+description: Suggest an improvement or new capability for CipherVault.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+      description: Explain the use case or limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe what you would like CipherVault to do.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any other approaches you have considered.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Related area
+      options:
+        - Encryption / decryption
+        - File workflows
+        - Hashing / HMAC
+        - Compatibility
+        - Interface / accessibility
+        - Documentation
+        - Other
+    validations:
+      required: true
