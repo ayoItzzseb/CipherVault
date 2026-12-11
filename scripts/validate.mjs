@@ -22,9 +22,12 @@ if (duplicates.size) fail('Duplicate HTML IDs: ' + [...duplicates].join(', '));
 else pass('HTML IDs are unique (' + ids.length + ' found)');
 
 const idSet = new Set(ids);
-const references = [\n  ...[...html.matchAll(/\\$\\(['\"]([^'\"]+)['\"]\\)/g)].map((match) => match[1]),\n  ...[...html.matchAll(/getElementById\\(['\"]([^'\"]+)['\"]\\)/g)].map((match) => match[1]),\n];
+const references = [
+  ...[...html.matchAll(/\$\(['"]([^'"]+)['"]\)/g)].map((match) => match[1]),
+  ...[...html.matchAll(/getElementById\(['"]([^'"]+)['"]\)/g)].map((match) => match[1]),
+];
 const missing = [...new Set(references.filter((id) => !idSet.has(id)))];
-if (missing.length) fail('Unresolved getElementById references: ' + missing.join(', '));
+if (missing.length) fail('Unresolved static DOM ID references: ' + missing.join(', '));
 else pass('Static DOM ID references resolve (' + references.length + ' checked)');
 
 const scriptBlocks = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
