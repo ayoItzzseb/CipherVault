@@ -249,31 +249,36 @@ Pull requests should describe the change, explain how it was tested, and call ou
 - HTML, CSS, and vanilla JavaScript.
 - Web Crypto API for supported cryptographic primitives.
 - Tailwind CSS 3.4.17, compiled at build time and served as a local stylesheet. No runtime styling CDN is used.
-- No application backend or package build pipeline is required.
+- No application backend is required. Node.js and the CSS build tooling are only needed when changing the Tailwind theme or utility classes.
 
 ## Project structure
 
 ```text
 CipherVault/
 ├── assets/
+│   ├── ciphervault.css                 # Compiled, self-hosted Tailwind stylesheet
 │   ├── encrypt.png                     # Encryption workspace screenshot
 │   ├── decrypt.png                     # Decryption workspace screenshot
 │   └── hash-lab.png                    # SHA Hash Lab screenshot
 ├── .github/
 │   ├── workflows/
-│   │   └── validate.yml                # Automated repository checks
+│   │   └── validate.yml                # CSS build and automated repository checks
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── bug_report.yml              # Structured bug reports
-│   │   └── feature_request.yml          # Feature suggestions
+│   │   └── feature_request.yml         # Feature suggestions
 │   └── PULL_REQUEST_TEMPLATE.md        # Contribution checklist
 ├── scripts/
-│   └── validate.mjs                    # Dependency-free repository checks
+│   └── validate.mjs                    # Repository integrity checks
+├── src/
+│   └── input.css                       # Tailwind source directives
 ├── index.html                          # Browser application
+├── package.json                        # CSS build tooling
+├── package-lock.json                   # Locked build dependencies
+├── tailwind.config.js                  # Tailwind theme and content config
 ├── README.md                           # Features and usage guide
 ├── SECURITY.md                         # Security scope and reporting
 └── .gitignore
 ```
-
 ---
 
 Made for practical cryptography experiments, interoperability checks, and file/hash workflows.
