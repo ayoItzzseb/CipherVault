@@ -29,9 +29,9 @@ The hosted application is available at **[ayoItzzseb.github.io/CipherVault](http
 A look at CipherVault's main workspaces:
 
 <p align="center">
-  <img src="Screenshot%202026-12-11%20044528.png" alt="CipherVault encryption workspace" width="32%" />
-  <img src="Screenshot%202026-12-11%20044538.png" alt="CipherVault decryption workspace" width="32%" />
-  <img src="Screenshot%202026-12-11%20044543.png" alt="CipherVault SHA hash lab" width="32%" />
+  <img src="assets/encrypt.png" alt="CipherVault encryption workspace" width="32%" />
+  <img src="assets/decrypt.png" alt="CipherVault decryption workspace" width="32%" />
+  <img src="assets/hash-lab.png" alt="CipherVault SHA hash lab" width="32%" />
 </p>
 
 <p align="center">
@@ -234,9 +234,9 @@ Pull requests should describe the change, explain how it was tested, and call ou
 ```text
 CipherVault/
 ├── index.html                         # Browser application
-├── Screenshot 2026-12-11 044528.png   # Encryption workspace screenshot
-├── Screenshot 2026-12-11 044538.png   # Decryption workspace screenshot
-├── Screenshot 2026-12-11 044543.png   # SHA Hash Lab screenshot
+├── assets/encrypt.png   # Encryption workspace screenshot
+├── assets/decrypt.png   # Decryption workspace screenshot
+├── assets/hash-lab.png   # SHA Hash Lab screenshot
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── bug_report.yml              # Structured bug reports
