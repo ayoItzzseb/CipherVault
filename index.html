@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CipherVault — Multi-Cipher &amp; SHA Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          },
+          colors: {
+            obsidian: '#070709',
+            surface: '#0e0e13',
+            elevated: '#14141b',
+            ember: '#FF6A0A',
+            volt: '#8B5CF6',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #070709;
+      color: #f4f4f6;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(255, 106, 10, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(139, 92, 246, 0.08), transparent 45%);
+      min-height: 100vh;
+    }
+    .cipher-glow {
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 24px 70px -15px rgba(0, 0, 0, 0.85), 0 0 40px -12px rgba(139, 92, 246, 0.25);
+    }
+    .btn-forge {
+      background: linear-gradient(135deg, #FF6A0A 0%, #EA4C00 45%, #8B5CF6 100%);
+      box-shadow: 0 8px 24px -6px rgba(255, 106, 10, 0.45), 0 4px 16px -6px rgba(139, 92, 246, 0.45);
+    }
+    .btn-forge:hover {
+      filter: brightness(1.08);
+    }
+    .btn-unlock {
+      background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 55%, #FF6A0A 130%);
+      box-shadow: 0 8px 24px -6px rgba(139, 92, 246, 0.45), 0 4px 16px -6px rgba(255, 106, 10, 0.35);
+    }
+    .btn-unlock:hover {
+      filter: brightness(1.08);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#FF6A0A]/30 selection:text-orange-200">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-7 sm:py-11">
+    <!-- Top Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#FF6A0A] via-[#c2410c] to-[#8B5CF6] p-[1px] shrink-0">
+          <div class="w-full h-full rounded-2xl bg-[#0e0e13] flex items-center justify-center">
+            <svg class="w-5 h-5 text-[#FF8A24]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">CipherVault</h1>
+            <span class="px-2.5 py-0.5 text-[11px] font-mono font-medium rounded-full bg-[#FF6A0A]/15 text-[#FF8A24] border border-[#FF6A0A]/35">
+              5 Ciphers + OpenSSL • SHA Lab
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">
+            Local-first multi-cipher encryption, OpenSSL Salted__ export, file/QR tools, and SHA/HMAC digests.
+          </p>
+        </div>
+      </div>
+
+      <button
+        id="toggle-compare-btn"
+        type="button"
+        aria-expanded="false"
+        class="self-start sm:self-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0e0e13] hover:bg-[#16161f] border border-zinc-800 hover:border-[#8B5CF6]/50 text-xs font-medium text-zinc-200 transition-colors"
+      >
+        <span class="w-2 h-2 rounded-full bg-[#8B5CF6]"></span>
+        <span>Ciphers vs. SHA &amp; Benchmark</span>
+      </button>
+    </header>
+
+    <!-- Comparison & Self-Test Drawer -->
+    <section
+      id="compare-drawer"
+      class="hidden mb-6 rounded-3xl bg-[#0e0e13]/95 border border-[#8B5CF6]/30 p-4 sm:p-6 cipher-glow"
+    >
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              Reversible Encryption vs. One-Way SHA Hashing
+            </span>
+            <span class="text-[11px] font-mono text-purple-300">
+              0x01–0x05 + Salted__ • Local-First
+            </span>
+          </div>
+          <h2 class="text-sm sm:text-base font-bold text-white">Cipher Matrix &amp; Browser Benchmark</h2>
+          <p class="text-xs text-zinc-400">CipherVault payloads carry a 1-byte header (<code class="text-orange-300 font-mono">0x01–0x05</code>); OpenSSL <code class="text-emerald-300 font-mono">Salted__</code> (<code class="text-emerald-300 font-mono">U2FsdGVkX1...</code>) works in external OpenSSL/AES web tools.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="run-selftest-btn" type="button" class="text-xs font-semibold text-[#FF8A24] hover:text-orange-200 px-3 py-1.5 rounded-xl bg-[#FF6A0A]/15 border border-[#FF6A0A]/40">
+            Run Self-Test &amp; Benchmark
+          </button>
+          <button id="close-compare-btn" type="button" class="text-xs text-zinc-300 hover:text-white px-3 py-1.5 rounded-xl bg-[#1c1c26] border border-zinc-700">Close</button>
+        </div>
+      </div>
+
+      <div id="selftest-output" class="hidden mb-4 p-3.5 rounded-2xl bg-[#070709] border border-[#8B5CF6]/40 text-xs font-mono text-zinc-200 space-y-1"></div>
+
+      <div class="overflow-x-auto rounded-2xl border border-zinc-800/90">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-[#14141b] text-zinc-300 border-b border-zinc-800">
+              <th class="py-2.5 px-3.5 font-semibold">Method</th>
+              <th class="py-2.5 px-3.5 font-semibold">Header / Format</th>
+              <th class="py-2.5 px-3.5 font-semibold">Reversible?</th>
+              <th class="py-2.5 px-3.5 font-semibold">Best Use</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-800/80 text-zinc-300">
+            <tr>
+              <td class="py-2.5 px-3.5 font-medium text-orange-300">AES-256-GCM</td>
+              <td class="py-2.5 px-3.5 font-mono">0x01</td>
+              <td class="py-2.5 px-3.5 text-emerald-400">Yes (AEAD)</td>
+              <td class="py-2.5 px-3.5">General password-protected messages &amp; files</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3.5 font-medium text-purple-300">ChaCha20-Poly1305</td>
+              <td class="py-2.5 px-3.5 font-mono">0x02</td>
+              <td class="py-2.5 px-3.5 text-emerald-400">Yes (AEAD)</td>
+              <td class="py-2.5 px-3.5">Fast stream/AEAD encryption across devices</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3.5 font-medium text-amber-300">RSA-OAEP + AES-GCM</td>
+              <td class="py-2.5 px-3.5 font-mono">0x03</td>
+              <td class="py-2.5 px-3.5 text-emerald-400">Yes (Asymmetric)</td>
+              <td class="py-2.5 px-3.5">Encrypting to a recipient's public PEM key</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3.5 font-medium text-cyan-300">AES-256-CTR + HMAC</td>
+              <td class="py-2.5 px-3.5 font-mono">0x04</td>
+              <td class="py-2.5 px-3.5 text-emerald-400">Yes (EtM)</td>
+              <td class="py-2.5 px-3.5">Encrypt-then-MAC with split PBKDF2-SHA512 keys</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3.5 font-medium text-rose-300">XOR + Vigenère</td>
+              <td class="py-2.5 px-3.5 font-mono">0x05</td>
+              <td class="py-2.5 px-3.5 text-amber-300">Yes (Educational)</td>
+              <td class="py-2.5 px-3.5">Learning stream ciphers only (not for secrets)</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3.5 font-medium text-emerald-300">OpenSSL Salted__ AES-256-CBC</td>
+              <td class="py-2.5 px-3.5 font-mono">U2FsdGVkX1...</td>
+              <td class="py-2.5 px-3.5 text-emerald-400">Yes (External Sites)</td>
+              <td class="py-2.5 px-3.5">Decrypting on external OpenSSL / AES web tools with passphrase</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3.5 font-medium text-zinc-200">SHA-256 / SHA3 / HMAC</td>
+              <td class="py-2.5 px-3.5 font-mono">One-way</td>
+              <td class="py-2.5 px-3.5 text-zinc-400">No (Digest)</td>
+              <td class="py-2.5 px-3.5">Checksums, integrity verification, keyed MACs</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Status Banner -->
+    <div
+      id="status-banner"
+      role="alert"
+      class="hidden mb-5 rounded-2xl px-4 py-3 text-xs sm:text-sm flex items-start justify-between gap-3 border"
+    >
+      <div id="status-message" class="leading-relaxed"></div>
+      <button id="status-close" type="button" class="text-xs opacity-75 hover:opacity-100 px-1.5 py-0.5 rounded">✕</button>
+    </div>
+
+    <!-- Main Studio Card -->
+    <main class="rounded-3xl bg-[#0e0e13]/95 border border-zinc-800/90 cipher-glow overflow-hidden">
+      <!-- 3-Tab Switcher -->
+      <div class="grid grid-cols-3 bg-[#070709]/80 p-1.5 gap-1.5 border-b border-zinc-800/90" role="tablist">
+        <button
+          id="tab-encrypt"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          class="py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-[#FF6A0A] to-[#8B5CF6] text-white shadow"
+        >
+          1. Encrypt
+        </button>
+        <button
+          id="tab-decrypt"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          class="py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-zinc-100"
+        >
+          2. Decrypt
+        </button>
+        <button
+          id="tab-sha"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          class="py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-zinc-100"
+        >
+          3. SHA Hash Lab
+        </button>
+      </div>
+
+      <!-- ==================== ENCRYPT TAB PANEL ==================== -->
+      <div id="panel-encrypt" role="tabpanel" class="p-5 sm:p-7 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="encrypt-method" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300">
+              Encryption Cipher
+            </label>
+            <select
+              id="encrypt-method"
+              class="w-full rounded-xl bg-[#070709] border border-zinc-800 focus:border-[#FF6A0A] text-zinc-100 px-3.5 py-2.5 text-sm outline-none"
+            >
+              <option value="openssl-aes-256-cbc" selected>OpenSSL Salted__ AES-256-CBC (U2FsdGVkX1... • External Sites)</option>
+              <option value="aes-gcm">AES-256-GCM (0x01 • CipherVault AEAD)</option>
+              <option value="chacha20">ChaCha20-Poly1305 (0x02 • Stream AEAD)</option>
+              <option value="rsa-hybrid">RSA-OAEP + AES-256-GCM (0x03 • Public Key)</option>
+              <option value="aes-ctr-hmac">AES-256-CTR + HMAC-SHA256 (0x04 • EtM)</option>
+              <option value="xor-vigenere">XOR + Vigenère Unicode (0x05 • Educational)</option>
+              <option value="web-aes-256-cbc">Universal Web Mode: AES-256-CBC (Custom IV/Salt Recipe)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="encrypt-encoding" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300">
+              Output Text Encoding
+            </label>
+            <select
+              id="encrypt-encoding"
+              class="w-full rounded-xl bg-[#070709] border border-zinc-800 focus:border-[#8B5CF6] text-zinc-100 px-3.5 py-2.5 text-sm outline-none"
+            >
+              <option value="base64" selected>Base64 (Standard — Required for U2FsdGVkX1...)</option>
+              <option value="base64url">Base64URL (URL &amp; Token Safe)</option>
+              <option value="hex">Hexadecimal (0-9a-f)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#14141b]/80 border border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p id="encrypt-method-desc" class="text-xs text-zinc-300 leading-relaxed"></p>
+          <span id="encrypt-method-badge" class="self-start sm:self-center shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium border"></span>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="encrypt-input" class="text-xs font-semibold uppercase tracking-wider text-zinc-300">
+              Message to Encrypt (Any Text, Numbers &amp; Symbols)
+            </label>
+            <div class="flex items-center gap-3">
+              <span id="encrypt-input-stats" class="text-[11px] font-mono text-zinc-400">0 chars • 0 bytes</span>
+              <button id="encrypt-clear-btn" type="button" class="text-xs text-zinc-400 hover:text-orange-300">Clear</button>
+            </div>
+          </div>
+          <textarea
+            id="encrypt-input"
+            rows="4"
+            placeholder="Enter any message including letters, numbers, symbols (@#$%), or emojis..."
+            class="w-full rounded-2xl bg-[#070709]/90 border border-zinc-800 focus:border-[#FF6A0A] focus:ring-2 focus:ring-[#FF6A0A]/20 text-zinc-100 placeholder-zinc-600 p-4 text-sm leading-relaxed outline-none transition-all resize-y"
+          ></textarea>
+
+          <div id="encrypt-dropzone" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#14141b]/80 border border-dashed border-zinc-700 hover:border-[#FF6A0A]/70 transition-colors text-xs">
+            <div class="flex items-center gap-2 text-zinc-300">
+              <span class="text-[#FF8A24] font-mono font-bold">[FILE]</span>
+              <span id="encrypt-file-status">Drop a file here or choose a file to encrypt (.enc)</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-[#0e0e13] hover:bg-[#1c1c26] border border-zinc-700 text-orange-200 font-medium">
+                <span>Choose File</span>
+                <input id="encrypt-file-input" type="file" class="hidden" />
+              </label>
+              <button id="encrypt-file-clear-btn" type="button" class="hidden px-2 py-1 rounded-lg text-zinc-400 hover:text-white">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="encrypt-password-section" class="p-4 rounded-2xl bg-[#070709]/80 border border-zinc-800/90 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="encrypt-password" class="text-xs font-semibold uppercase tracking-wider text-zinc-300">
+              Encryption Password / Passphrase
+            </label>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="pbkdf2-iterations-select" class="text-[11px] text-zinc-400">KDF:</label>
+              <select
+                id="pbkdf2-iterations-select"
+                class="rounded-lg bg-[#14141b] border border-zinc-700 text-zinc-200 px-2 py-1 text-[11px] font-mono outline-none"
+              >
+                <option value="150000">150k iter</option>
+                <option value="310000" selected>310k iter</option>
+                <option value="600000">600k iter</option>
+              </select>
+              <button id="generate-pass-btn" type="button" class="text-xs font-medium text-[#FF8A24] hover:underline">
+                Generate Key
+              </button>
+              <button id="copy-gen-pass-btn" type="button" class="hidden text-xs font-medium text-purple-300 hover:underline">
+                Copy Key
+              </button>
+              <button id="toggle-encrypt-pass" type="button" class="text-xs font-medium text-zinc-300 hover:text-white px-2.5 py-1 rounded-lg bg-[#14141b] border border-zinc-700">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <input
+            id="encrypt-password"
+            type="password"
+            placeholder="Enter a strong password or passphrase..."
+            class="w-full rounded-xl bg-[#14141b] border border-zinc-700/90 focus:border-[#FF6A0A] focus:ring-2 focus:ring-[#FF6A0A]/20 text-zinc-100 placeholder-zinc-600 px-3.5 py-2.5 text-sm font-mono outline-none transition-all"
+          />
+
+          <div class="space-y-1 pt-0.5">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span id="password-strength-label" class="text-zinc-400">Strength: Empty</span>
+              <span id="password-entropy-label" class="text-purple-300">0 bits entropy</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#14141b] overflow-hidden border border-zinc-800">
+              <div id="password-strength-bar" class="h-full w-0 bg-gradient-to-r from-rose-500 via-[#FF6A0A] to-emerald-400 transition-all duration-200"></div>
+            </div>
+          </div>
+
+          <p id="encrypt-kdf-note" class="text-xs text-zinc-400"></p>
+          <p id="encrypt-educational-warning" class="hidden text-xs text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-xl px-3 py-2">
+            Educational notice: XOR + Vigenère (0x05) is for learning and experiments only. Use OpenSSL Salted__ AES-256-CBC, AES-256-GCM, ChaCha20-Poly1305, RSA-OAEP Hybrid, or AES-256-CTR + HMAC-SHA256 for real security.
+          </p>
+        </div>
+
+        <div id="encrypt-rsa-section" class="hidden p-4 rounded-2xl bg-[#070709]/80 border border-[#8B5CF6]/35 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-purple-300">
+              Recipient Public Key (SPKI PEM)
+            </span>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="rsa-key-size" class="rounded-lg bg-[#14141b] border border-zinc-700 text-zinc-200 px-2.5 py-1 text-xs font-mono outline-none">
+                <option value="2048" selected>RSA-2048</option>
+                <option value="4096">RSA-4096</option>
+              </select>
+              <button id="generate-rsa-btn" type="button" class="px-3 py-1 rounded-lg bg-[#8B5CF6]/20 hover:bg-[#8B5CF6]/30 border border-[#8B5CF6]/50 text-purple-200 text-xs font-semibold">
+                <span id="generate-rsa-label">Generate Keypair</span>
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="encrypt-rsa-public"
+            rows="4"
+            placeholder="-----BEGIN PUBLIC KEY-----&#10;Paste recipient SPKI public key PEM or click Generate Keypair...&#10;-----END PUBLIC KEY-----"
+            class="w-full rounded-xl bg-[#14141b] border border-zinc-700/90 text-zinc-200 placeholder-zinc-600 p-3 text-xs font-mono outline-none resize-y"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="copy-pub-pem-btn" type="button" class="px-3 py-1.5 rounded-lg bg-[#14141b] hover:bg-[#1c1c26] border border-zinc-700 text-xs text-zinc-200">
+              Copy Public
+            </button>
+            <button id="download-pub-pem-btn" type="button" class="px-3 py-1.5 rounded-lg bg-[#14141b] hover:bg-[#1c1c26] border border-zinc-700 text-xs text-zinc-200">
+              Download Public .pem
+            </button>
+          </div>
+
+          <div id="generated-private-key-box" class="hidden pt-2 border-t border-zinc-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-amber-300">Generated Private Key (PKCS#8 PEM — Also Auto-Filled in Decrypt Tab)</span>
+              <div class="flex items-center gap-2">
+                <button id="copy-priv-pem-btn" type="button" class="text-xs text-purple-300 hover:underline">Copy Private Key</button>
+                <button id="download-priv-pem-btn" type="button" class="text-xs text-orange-300 hover:underline">Download .pem</button>
+              </div>
+            </div>
+            <textarea
+              id="generated-rsa-private-preview"
+              rows="3"
+              readonly
+              class="w-full rounded-xl bg-[#14141b] border border-zinc-800 text-zinc-300 p-2.5 text-[11px] font-mono outline-none resize-y"
+            ></textarea>
+          </div>
+        </div>
+
+        <button
+          id="encrypt-action-btn"
+          type="button"
+          class="w-full py-3.5 px-5 rounded-2xl btn-forge text-white font-semibold text-sm tracking-wide transition-all flex items-center justify-center gap-2"
+        >
+          <span id="encrypt-action-label">Encrypt (OpenSSL Salted__ U2FsdGVkX1...)</span>
+        </button>
+
+        <div class="space-y-2 pt-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="encrypt-output" class="text-xs font-semibold uppercase tracking-wider text-zinc-300">
+              Encrypted Ciphertext Output
+            </label>
+            <div class="flex items-center gap-2.5">
+              <span id="encrypt-speed-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"></span>
+              <span id="encrypt-output-stats" class="text-[11px] font-mono text-zinc-400">0 chars</span>
+            </div>
+          </div>
+
+          <textarea
+            id="encrypt-output"
+            rows="4"
+            readonly
+            placeholder="Encrypted output will appear here..."
+            class="w-full rounded-2xl bg-[#070709] border border-zinc-800 text-orange-200 placeholder-zinc-600 p-4 text-xs font-mono leading-relaxed outline-none resize-y"
+          ></textarea>
+
+          <div id="web-recipe-box" class="hidden p-3.5 rounded-2xl bg-[#14141b] border border-[#8B5CF6]/45 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-purple-300">
+                External Decryptor Instructions
+              </span>
+              <button id="copy-web-recipe-btn" type="button" class="text-xs font-medium text-[#FF8A24] hover:underline">
+                Copy Recipe
+              </button>
+            </div>
+            <pre id="web-recipe-text" class="text-[11px] font-mono text-zinc-200 whitespace-pre-wrap break-all bg-[#070709] p-3 rounded-xl border border-zinc-800"></pre>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="copy-encrypted-btn"
+                type="button"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#14141b] hover:bg-[#1c1c26] border border-zinc-700 text-zinc-100 text-xs font-semibold transition-all"
+              >
+                <span id="copy-encrypted-label">Copy Encrypted Text</span>
+              </button>
+              <button
+                id="qr-encrypted-btn"
+                type="button"
+                class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#14141b] hover:bg-[#1c1c26] border border-[#FF6A0A]/40 text-orange-200 text-xs font-semibold transition-all"
+              >
+                <span>QR Code</span>
+              </button>
+              <button
+                id="wipe-sensitive-btn"
+                type="button"
+                class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#14141b] hover:bg-rose-950/50 border border-zinc-800 hover:border-rose-500/40 text-zinc-400 hover:text-rose-200 text-xs font-semibold transition-all"
+              >
+                <span>Wipe Fields</span>
+              </button>
+            </div>
+            <button
+              id="send-to-decrypt-btn"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#8B5CF6]/20 hover:bg-[#8B5CF6]/30 border border-[#8B5CF6]/50 text-purple-200 text-xs font-semibold transition-all"
+            >
+              <span>Send to Decrypt Tab →</span>
+            </button>
+          </div>
+
+          <div id="qr-output-box" class="hidden mt-3 p-4 rounded-2xl bg-[#070709] border border-[#8B5CF6]/40 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="space-y-1.5 text-center sm:text-left">
+              <p class="text-xs font-semibold uppercase tracking-wider text-purple-300">Payload QR Export</p>
+              <p id="qr-status-meta" class="text-xs text-zinc-400"></p>
+              <button id="qr-close-btn" type="button" class="text-xs text-zinc-300 hover:text-white px-2.5 py-1 rounded-lg bg-[#14141b] border border-zinc-700">
+                Hide QR
+              </button>
+            </div>
+            <canvas id="qr-canvas" class="rounded-xl border border-zinc-800 bg-white p-2 shrink-0"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== DECRYPT TAB PANEL ==================== -->
+      <div id="panel-decrypt" role="tabpanel" class="hidden p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1.5 flex-1">
+            <label for="decrypt-method" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300">
+              Decryption Cipher Selection
+            </label>
+            <select
+              id="decrypt-method"
+              class="w-full rounded-xl bg-[#070709] border border-zinc-800 focus:border-[#8B5CF6] text-zinc-100 px-3.5 py-2.5 text-sm outline-none"
+            >
+              <option value="auto" selected>Auto-Detect (Salted__ or 0x01–0x05)</option>
+              <option value="openssl-aes-256-cbc">OpenSSL Salted__ AES-256-CBC (U2FsdGVkX1...)</option>
+              <option value="aes-gcm">AES-256-GCM (0x01)</option>
+              <option value="chacha20">ChaCha20-Poly1305 (0x02)</option>
+              <option value="rsa-hybrid">RSA-OAEP + AES-256-GCM (0x03)</option>
+              <option value="aes-ctr-hmac">AES-256-CTR + HMAC-SHA256 (0x04)</option>
+              <option value="xor-vigenere">XOR + Vigenère Unicode (0x05)</option>
+              <option value="web-aes-256-cbc">Universal Web Mode: AES-256-CBC (Recipe)</option>
+            </select>
+          </div>
+          <div class="sm:pt-6">
+            <span id="decrypt-detected-badge" class="inline-flex px-3 py-1 rounded-full text-xs font-mono bg-zinc-800/90 text-zinc-300 border border-zinc-700">
+              Awaiting Payload
+            </span>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="decrypt-input" class="text-xs font-semibold uppercase tracking-wider text-zinc-300">
+              Encrypted Payload (U2FsdGVkX1..., Base64, Base64URL, or Hex)
+            </label>
+            <div class="flex items-center gap-3">
+              <span id="decrypt-input-stats" class="text-[11px] font-mono text-zinc-400">0 chars</span>
+              <button id="decrypt-clear-btn" type="button" class="text-xs text-zinc-400 hover:text-purple-300">Clear</button>
+            </div>
+          </div>
+
+          <textarea
+            id="decrypt-input"
+            rows="4"
+            placeholder="Paste U2FsdGVkX1..., Base64, Base64URL, or Hex encrypted text here..."
+            class="w-full rounded-2xl bg-[#070709]/90 border border-zinc-800 focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20 text-zinc-100 placeholder-zinc-600 p-4 text-xs font-mono leading-relaxed outline-none transition-all resize-y"
+          ></textarea>
+
+          <div id="decrypt-dropzone" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#14141b]/80 border border-dashed border-zinc-700 hover:border-[#8B5CF6]/70 transition-colors text-xs">
+            <div class="flex items-center gap-2 text-zinc-300">
+              <span class="text-purple-300 font-mono font-bold">[FILE]</span>
+              <span id="decrypt-file-status">Drop a file or choose an encrypted (.enc) file to unlock</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-[#0e0e13] hover:bg-[#1c1c26] border border-zinc-700 text-purple-200 font-medium">
+                <span>Choose File</span>
+                <input id="decrypt-file-input" type="file" class="hidden" />
+              </label>
+              <button id="decrypt-file-clear-btn" type="button" class="hidden px-2 py-1 rounded-lg text-zinc-400 hover:text-white">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div id="decrypt-inspector-bar" class="px-3.5 py-2 rounded-xl bg-[#14141b]/60 border border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-zinc-400">
+            <span id="inspector-header-byte">Header: —</span>
+            <span id="inspector-encoding">Encoding: —</span>
+            <span id="inspector-byte-size">Binary Size: 0 B</span>
+          </div>
+        </div>
+
+        <div id="decrypt-password-section" class="p-4 rounded-2xl bg-[#070709]/80 border border-zinc-800/90 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="decrypt-password" class="text-xs font-semibold uppercase tracking-wider text-zinc-300">
+              Decryption Password / Passphrase
+            </label>
+            <button id="toggle-decrypt-pass" type="button" class="text-xs font-medium text-zinc-300 hover:text-white px-2.5 py-1 rounded-lg bg-[#14141b] border border-zinc-700">
+              Show
+            </button>
+          </div>
+          <input
+            id="decrypt-password"
+            type="password"
+            placeholder="Enter the password or passphrase used to encrypt..."
+            class="w-full rounded-xl bg-[#14141b] border border-zinc-700/90 focus:border-[#8B5CF6] focus:ring-2 focus:ring-[#8B5CF6]/20 text-zinc-100 placeholder-zinc-600 px-3.5 py-2.5 text-sm font-mono outline-none transition-all"
+          />
+        </div>
+
+        <div id="decrypt-rsa-section" class="hidden p-4 rounded-2xl bg-[#070709]/80 border border-[#8B5CF6]/35 space-y-2">
+          <label for="decrypt-rsa-private" class="block text-xs font-semibold uppercase tracking-wider text-purple-300">
+            Recipient Private Key (PKCS#8 PEM)
+          </label>
+          <textarea
+            id="decrypt-rsa-private"
+            rows="4"
+            placeholder="-----BEGIN PRIVATE KEY-----&#10;Paste matching PKCS#8 private key PEM...&#10;-----END PRIVATE KEY-----"
+            class="w-full rounded-xl bg-[#14141b] border border-zinc-700/90 text-zinc-200 placeholder-zinc-600 p-3 text-xs font-mono outline-none resize-y"
+          ></textarea>
+        </div>
+
+        <button
+          id="decrypt-action-btn"
+          type="button"
+          class="w-full py-3.5 px-5 rounded-2xl btn-unlock text-white font-semibold text-sm tracking-wide transition-all flex items-center justify-center gap-2"
+        >
+          <span>Decrypt &amp; Verify Message</span>
+        </button>
+
+        <div class="space-y-2 pt-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="decrypt-output" class="text-xs font-semibold uppercase tracking-wider text-zinc-300">
+              Restored Plaintext Message
+            </label>
+            <div class="flex items-center gap-2.5">
+              <span id="decrypt-speed-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-purple-500/15 text-purple-200 border border-purple-500/35"></span>
+              <span id="decrypt-output-stats" class="text-[11px] font-mono text-zinc-400">0 chars • 0 bytes</span>
+            </div>
+          </div>
+
+          <textarea
+            id="decrypt-output"
+            rows="4"
+            readonly
+            placeholder="Decrypted message will appear here..."
+            class="w-full rounded-2xl bg-[#070709] border border-zinc-800 text-zinc-100 placeholder-zinc-600 p-4 text-sm leading-relaxed outline-none resize-y"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              id="copy-decrypted-btn"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#14141b] hover:bg-[#1c1c26] border border-zinc-700 text-zinc-100 text-sm font-semibold transition-all"
+            >
+              <span id="copy-decrypted-label">Copy Decrypted Text</span>
+            </button>
+            <button
+              id="download-decrypted-btn"
+              type="button"
+              class="hidden inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#FF6A0A]/20 hover:bg-[#FF6A0A]/30 border border-[#FF6A0A]/50 text-orange-200 text-sm font-semibold transition-all"
+            >
+              <span id="download-decrypted-label">Download File</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SHA HASH LAB TAB PANEL ==================== -->
+      <div id="panel-sha" role="tabpanel" class="hidden p-5 sm:p-7 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="sha-format" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300">
+              Digest Output Format
+            </label>
+            <select
+              id="sha-format"
+              class="w-full rounded-xl bg-[#070709] border border-zinc-800 text-zinc-100 px-3.5 py-2.5 text-sm outline-none"
+            >
+              <option value="hex-lower" selected>Hexadecimal (lowercase)</option>
+              <option value="hex-upper">Hexadecimal (UPPERCASE)</option>
+              <option value="base64">Base64</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="sha-salt" class="text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                Optional Prefix Salt
+              </label>
+              <div class="flex items-center gap-2">
+                <button id="sha-gen-salt-btn" type="button" class="text-xs text-[#FF8A24] hover:underline">Random Salt</button>
+                <button id="sha-clear-salt-btn" type="button" class="text-xs text-zinc-400 hover:text-white">Clear</button>
+              </div>
+            </div>
+            <input
+              id="sha-salt"
+              type="text"
+              placeholder="Optional salt prepended before hashing..."
+              class="w-full rounded-xl bg-[#070709] border border-zinc-800 text-zinc-100 placeholder-zinc-600 px-3.5 py-2.5 text-xs font-mono outline-none"
+            />
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#14141b]/80 border border-zinc-800/80 space-y-3">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="sha-hmac-toggle" type="checkbox" class="rounded accent-[#8B5CF6] w-4 h-4" />
+            <span class="text-xs font-semibold text-zinc-200">Enable Keyed HMAC-SHA256 &amp; HMAC-SHA512</span>
+          </label>
+          <div id="sha-hmac-key-wrap" class="hidden">
+            <input
+              id="sha-hmac-key"
+              type="text"
+              placeholder="Enter HMAC secret key..."
+              class="w-full rounded-xl bg-[#070709] border border-zinc-700 text-zinc-100 placeholder-zinc-600 px-3.5 py-2 text-xs font-mono outline-none"
+            />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="sha-input" class="text-xs font-semibold uppercase tracking-wider text-zinc-300">
+              Text or File to Hash
+            </label>
+            <div class="flex items-center gap-3">
+              <span id="sha-input-stats" class="text-[11px] font-mono text-zinc-400">0 chars • 0 bytes</span>
+              <button id="sha-clear-btn" type="button" class="text-xs text-zinc-400 hover:text-orange-300">Clear</button>
+            </div>
+          </div>
+
+          <textarea
+            id="sha-input"
+            rows="3"
+            placeholder="Type any message to compute live SHA-256, SHA3-256, SHA-384, SHA-512, and SHA-1 digests..."
+            class="w-full rounded-2xl bg-[#070709]/90 border border-zinc-800 focus:border-[#8B5CF6] text-zinc-100 placeholder-zinc-600 p-4 text-sm outline-none resize-y"
+          ></textarea>
+
+          <div id="sha-dropzone" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#14141b]/80 border border-dashed border-zinc-700 hover:border-[#8B5CF6]/70 transition-colors text-xs">
+            <div class="flex items-center gap-2 text-zinc-300">
+              <span class="text-[#FF8A24] font-mono font-bold">[FILE]</span>
+              <span id="sha-file-status">Drop any file or choose a file to hash its raw bytes</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-[#0e0e13] hover:bg-[#1c1c26] border border-zinc-700 text-orange-200 font-medium">
+                <span>Choose File</span>
+                <input id="sha-file-input" type="file" class="hidden" />
+              </label>
+              <button id="sha-file-clear-btn" type="button" class="hidden px-2 py-1 rounded-lg text-zinc-400 hover:text-white">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#070709]/80 border border-zinc-800/90 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-zinc-300">SHA-256 Bit Avalanche Meter</span>
+            <span id="avalanche-pct-badge" class="font-mono text-[#FF8A24]">0.0% flipped</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[#14141b] overflow-hidden">
+            <div id="avalanche-bar" class="h-full w-0 bg-gradient-to-r from-[#FF6A0A] to-[#8B5CF6] transition-all duration-200"></div>
+          </div>
+          <p id="avalanche-desc" class="text-[11px] text-zinc-400">Type or edit text to compare bit flips against the previous SHA-256 digest.</p>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="p-3 rounded-2xl bg-[#070709] border border-zinc-800 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold text-[#FF8A24]">SHA-256</span>
+              <button type="button" data-copy-digest="digest-sha256" class="copy-digest-btn text-xs text-zinc-300 hover:text-white">Copy</button>
+            </div>
+            <div id="digest-sha256" class="text-xs font-mono text-zinc-200 break-all select-all"></div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-[#070709] border border-zinc-800 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold text-purple-300">SHA3-256 (FIPS 202)</span>
+              <button type="button" data-copy-digest="digest-sha3-256" class="copy-digest-btn text-xs text-zinc-300 hover:text-white">Copy</button>
+            </div>
+            <div id="digest-sha3-256" class="text-xs font-mono text-zinc-200 break-all select-all"></div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-[#070709] border border-zinc-800 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold text-zinc-300">SHA-384</span>
+              <button type="button" data-copy-digest="digest-sha384" class="copy-digest-btn text-xs text-zinc-300 hover:text-white">Copy</button>
+            </div>
+            <div id="digest-sha384" class="text-xs font-mono text-zinc-200 break-all select-all"></div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-[#070709] border border-zinc-800 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold text-zinc-300">SHA-512</span>
+              <button type="button" data-copy-digest="digest-sha512" class="copy-digest-btn text-xs text-zinc-300 hover:text-white">Copy</button>
+            </div>
+            <div id="digest-sha512" class="text-xs font-mono text-zinc-200 break-all select-all"></div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-[#070709] border border-zinc-800 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-semibold text-zinc-400">SHA-1 (Legacy Checksum)</span>
+              <button type="button" data-copy-digest="digest-sha1" class="copy-digest-btn text-xs text-zinc-300 hover:text-white">Copy</button>
+            </div>
+            <div id="digest-sha1" class="text-xs font-mono text-zinc-300 break-all select-all"></div>
+          </div>
+
+          <div id="hmac-results-container" class="hidden space-y-2.5 pt-1">
+            <div class="p-3 rounded-2xl bg-[#070709] border border-[#8B5CF6]/40 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-semibold text-purple-300">HMAC-SHA256</span>
+                <button type="button" data-copy-digest="digest-hmac256" class="copy-digest-btn text-xs text-zinc-300 hover:text-white">Copy</button>
+              </div>
+              <div id="digest-hmac256" class="text-xs font-mono text-purple-200 break-all select-all"></div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-[#070709] border border-[#8B5CF6]/40 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-semibold text-purple-300">HMAC-SHA512</span>
+                <button type="button" data-copy-digest="digest-hmac512" class="copy-digest-btn text-xs text-zinc-300 hover:text-white">Copy</button>
+              </div>
+              <div id="digest-hmac512" class="text-xs font-mono text-purple-200 break-all select-all"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#14141b]/80 border border-zinc-800 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="sha-verify-input" class="text-xs font-semibold uppercase tracking-wider text-zinc-300">
+              Verify Expected Digest
+            </label>
+            <span id="sha-verify-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-zinc-800 text-zinc-400 border border-zinc-700">
+              Idle
+            </span>
+          </div>
+          <input
+            id="sha-verify-input"
+            type="text"
+            placeholder="Paste a hash or HMAC digest here to verify against current outputs..."
+            class="w-full rounded-xl bg-[#070709] border border-zinc-800 text-zinc-100 placeholder-zinc-600 px-3.5 py-2 text-xs font-mono outline-none"
+          />
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = id => document.getElementById(id);
+      const on = (el, ev, fn) => {
+        if (el) el.addEventListener(ev, fn);
+      };
+
+      const textEncoder = new TextEncoder();
+      const textDecoder = new TextDecoder();
+      const hasSubtleCrypto = !!(window.crypto && window.crypto.subtle);
+
+      let pbkdf2Iterations = 310000;
+      let attachedEncryptFile = null;
+      let attachedDecryptFile = null;
+      let attachedShaFileBytes = null;
+      let attachedShaFileName = '';
+      let baselineSha256Bytes = null;
+      let lastRestoredFileMeta = null;
+
+      const VERSION_MAP = {
+        'aes-gcm': 0x01,
+        'chacha20': 0x02,
+        'rsa-hybrid': 0x03,
+        'aes-ctr-hmac': 0x04,
+        'xor-vigenere': 0x05,
+      };
+
+      const REVERSE_VERSION_MAP = {
+        0x01: 'aes-gcm',
+        0x02: 'chacha20',
+        0x03: 'rsa-hybrid',
+        0x04: 'aes-ctr-hmac',
+        0x05: 'xor-vigenere',
+      };
+
+      const METHOD_META = {
+        'openssl-aes-256-cbc': {
+          name: 'OpenSSL Salted__ AES-256-CBC',
+          badge: 'U2FsdGVkX1... • External Sites',
+          badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+          desc: 'Produces standard OpenSSL Salted__ (U2FsdGVkX1...) Base64 using MD5 EVP_BytesToKey + AES-256-CBC + PKCS#7 so recipients can decrypt on external OpenSSL/AES web tools.',
+          buttonLabel: 'Encrypt (OpenSSL Salted__ U2FsdGVkX1...)',
+          kdfNote: 'Uses OpenSSL EVP_BytesToKey (MD5) with an 8-byte random salt prefixed as "Salted__" before Base64 encoding.',
+        },
+        'aes-gcm': {
+          name: 'AES-256-GCM',
+          badge: '0x01 • AEAD',
+          badgeClass: 'bg-orange-500/15 text-orange-300 border-orange-500/40',
+          desc: 'Authenticated symmetric encryption (AES-256-GCM) with PBKDF2-SHA256 key derivation, 16-byte random salt, and 12-byte random IV.',
+          buttonLabel: 'Encrypt Message',
+          kdfNote: 'Derives a 256-bit AES key via PBKDF2-HMAC-SHA256 with a fresh 16-byte salt every time.',
+        },
+        'chacha20': {
+          name: 'ChaCha20-Poly1305',
+          badge: '0x02 • AEAD',
+          badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/40',
+          desc: 'RFC 8439 ChaCha20 ARX stream cipher paired with a 128-bit Poly1305 one-time authenticator tag.',
+          buttonLabel: 'Encrypt Message',
+          kdfNote: 'Derives a 256-bit ChaCha20 key via PBKDF2-HMAC-SHA256 with a fresh 16-byte salt and 12-byte nonce.',
+        },
+        'rsa-hybrid': {
+          name: 'RSA-OAEP + AES-256-GCM',
+          badge: '0x03 • Hybrid',
+          badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
+          desc: 'Asymmetric RSA-OAEP (SHA-256) wraps a fresh per-message AES-256-GCM key so you can encrypt to a public key.',
+          buttonLabel: 'Encrypt with Public Key',
+          kdfNote: '',
+        },
+        'aes-ctr-hmac': {
+          name: 'AES-256-CTR + HMAC-SHA256',
+          badge: '0x04 • Encrypt-then-MAC',
+          badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40',
+          desc: 'Encrypt-then-MAC construction using AES-256-CTR with HMAC-SHA256 verified before decryption.',
+          buttonLabel: 'Encrypt Message',
+          kdfNote: 'Derives 512 bits via PBKDF2-HMAC-SHA512 (256-bit CTR encryption key + 256-bit HMAC authentication key).',
+        },
+        'xor-vigenere': {
+          name: 'XOR + Vigenère Unicode Stream',
+          badge: '0x05 • Educational',
+          badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+          desc: 'Educational stream cipher combining a password-derived Vigenère codepoint shift with a SHA-256 keystream XOR.',
+          buttonLabel: 'Encrypt (Educational)',
+          kdfNote: 'For learning/experiments only—not intended for sensitive or production secrets.',
+        },
+        'web-aes-256-cbc': {
+          name: 'Universal Web Mode (AES-256-CBC)',
+          badge: 'Custom IV/Salt Recipe',
+          badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
+          desc: 'Outputs standard AES-256-CBC ciphertext (no 0x01–0x05 header byte) with a copyable IV/Salt recipe.',
+          buttonLabel: 'Encrypt with IV/Salt Recipe',
+          kdfNote: 'Derives a 256-bit AES-CBC key via PBKDF2-HMAC-SHA256; share the IV/Salt recipe and password with your recipient.',
+        },
+      };
+
+      const els = {
+        statusBanner: $('status-banner'),
+        statusMessage: $('status-message'),
+        statusClose: $('status-close'),
+        toggleCompareBtn: $('toggle-compare-btn'),
+        closeCompareBtn: $('close-compare-btn'),
+        compareDrawer: $('compare-drawer'),
+        tabEncrypt: $('tab-encrypt'),
+        tabDecrypt: $('tab-decrypt'),
+        tabSha: $('tab-sha'),
+        panelEncrypt: $('panel-encrypt'),
+        panelDecrypt: $('panel-decrypt'),
+        panelSha: $('panel-sha'),
+
+        encryptMethod: $('encrypt-method'),
+        encryptMethodBadge: $('encrypt-method-badge'),
+        encryptMethodDesc: $('encrypt-method-desc'),
+        encryptEncoding: $('encrypt-encoding'),
+        encryptInput: $('encrypt-input'),
+        encryptInputStats: $('encrypt-input-stats'),
+        encryptClearBtn: $('encrypt-clear-btn'),
+        encryptDropzone: $('encrypt-dropzone'),
+        encryptFileInput: $('encrypt-file-input'),
+        encryptFileStatus: $('encrypt-file-status'),
+        encryptFileClearBtn: $('encrypt-file-clear-btn'),
+        encryptPasswordSection: $('encrypt-password-section'),
+        pbkdf2IterationsSelect: $('pbkdf2-iterations-select'),
+        encryptPassword: $('encrypt-password'),
+        passwordStrengthLabel: $('password-strength-label'),
+        passwordEntropyLabel: $('password-entropy-label'),
+        passwordStrengthBar: $('password-strength-bar'),
+        encryptEducationalWarning: $('encrypt-educational-warning'),
+        toggleEncryptPass: $('toggle-encrypt-pass'),
+        generatePassBtn: $('generate-pass-btn'),
+        copyGenPassBtn: $('copy-gen-pass-btn'),
+        encryptKdfNote: $('encrypt-kdf-note'),
+        encryptRsaSection: $('encrypt-rsa-section'),
+        rsaKeySize: $('rsa-key-size'),
+        generateRsaBtn: $('generate-rsa-btn'),
+        generateRsaLabel: $('generate-rsa-label'),
+        encryptRsaPublic: $('encrypt-rsa-public'),
+        copyPubPemBtn: $('copy-pub-pem-btn'),
+        downloadPubPemBtn: $('download-pub-pem-btn'),
+        generatedPrivateKeyBox: $('generated-private-key-box'),
+        generatedRsaPrivatePreview: $('generated-rsa-private-preview'),
+        copyPrivPemBtn: $('copy-priv-pem-btn'),
+        downloadPrivPemBtn: $('download-priv-pem-btn'),
+        encryptActionBtn: $('encrypt-action-btn'),
+        encryptActionLabel: $('encrypt-action-label'),
+        encryptOutput: $('encrypt-output'),
+        webRecipeBox: $('web-recipe-box'),
+        webRecipeText: $('web-recipe-text'),
+        copyWebRecipeBtn: $('copy-web-recipe-btn'),
+        encryptOutputStats: $('encrypt-output-stats'),
+        encryptSpeedBadge: $('encrypt-speed-badge'),
+        copyEncryptedBtn: $('copy-encrypted-btn'),
+        copyEncryptedLabel: $('copy-encrypted-label'),
+        qrEncryptedBtn: $('qr-encrypted-btn'),
+        qrOutputBox: $('qr-output-box'),
+        qrStatusMeta: $('qr-status-meta'),
+        qrCanvas: $('qr-canvas'),
+        qrCloseBtn: $('qr-close-btn'),
+        wipeSensitiveBtn: $('wipe-sensitive-btn'),
+        sendToDecryptBtn: $('send-to-decrypt-btn'),
+
+        decryptMethod: $('decrypt-method'),
+        decryptDetectedBadge: $('decrypt-detected-badge'),
+        decryptInput: $('decrypt-input'),
+        decryptInputStats: $('decrypt-input-stats'),
+        decryptClearBtn: $('decrypt-clear-btn'),
+        decryptDropzone: $('decrypt-dropzone'),
+        decryptFileInput: $('decrypt-file-input'),
+        decryptFileStatus: $('decrypt-file-status'),
+        decryptFileClearBtn: $('decrypt-file-clear-btn'),
+        inspectorHeaderByte: $('inspector-header-byte'),
+        inspectorEncoding: $('inspector-encoding'),
+        inspectorByteSize: $('inspector-byte-size'),
+        decryptPasswordSection: $('decrypt-password-section'),
+        decryptPassword: $('decrypt-password'),
+        toggleDecryptPass: $('toggle-decrypt-pass'),
+        decryptRsaSection: $('decrypt-rsa-section'),
+        decryptRsaPrivate: $('decrypt-rsa-private'),
+        decryptActionBtn: $('decrypt-action-btn'),
+        decryptOutput: $('decrypt-output'),
+        decryptOutputStats: $('decrypt-output-stats'),
+        decryptSpeedBadge: $('decrypt-speed-badge'),
+        copyDecryptedBtn: $('copy-decrypted-btn'),
+        copyDecryptedLabel: $('copy-decrypted-label'),
+        downloadDecryptedBtn: $('download-decrypted-btn'),
+        downloadDecryptedLabel: $('download-decrypted-label'),
+
+        shaFormat: $('sha-format'),
+        shaSalt: $('sha-salt'),
+        shaGenSaltBtn: $('sha-gen-salt-btn'),
+        shaClearSaltBtn: $('sha-clear-salt-btn'),
+        shaHmacToggle: $('sha-hmac-toggle'),
+        shaHmacKeyWrap: $('sha-hmac-key-wrap'),
+        shaHmacKey: $('sha-hmac-key'),
+        shaInput: $('sha-input'),
+        shaInputStats: $('sha-input-stats'),
+        shaClearBtn: $('sha-clear-btn'),
+        shaDropzone: $('sha-dropzone'),
+        shaFileInput: $('sha-file-input'),
+        shaFileStatus: $('sha-file-status'),
+        shaFileClearBtn: $('sha-file-clear-btn'),
+        avalanchePctBadge: $('avalanche-pct-badge'),
+        avalancheBar: $('avalanche-bar'),
+        avalancheDesc: $('avalanche-desc'),
+        digestSha256: $('digest-sha256'),
+        digestSha3256: $('digest-sha3-256'),
+        digestSha384: $('digest-sha384'),
+        digestSha512: $('digest-sha512'),
+        digestSha1: $('digest-sha1'),
+        hmacResultsContainer: $('hmac-results-container'),
+        digestHmac256: $('digest-hmac256'),
+        digestHmac512: $('digest-hmac512'),
+        shaVerifyInput: $('sha-verify-input'),
+        shaVerifyBadge: $('sha-verify-badge'),
+
+        runSelftestBtn: $('run-selftest-btn'),
+        selftestOutput: $('selftest-output'),
+      };
+
+      function showBanner(type, message) {
+        if (!els.statusBanner || !els.statusMessage) return;
+        els.statusMessage.textContent = message;
+        els.statusBanner.classList.remove('hidden', 'bg-rose-950/80', 'border-rose-500/40', 'text-rose-200', 'bg-emerald-950/70', 'border-emerald-500/40', 'text-emerald-200');
+        if (type === 'error') {
+          els.statusBanner.classList.add('bg-rose-950/80', 'border-rose-500/40', 'text-rose-200');
+        } else {
+          els.statusBanner.classList.add('bg-emerald-950/70', 'border-emerald-500/40', 'text-emerald-200');
+        }
+      }
+
+      function hideBanner() {
+        if (els.statusBanner) els.statusBanner.classList.add('hidden');
+      }
+
+      function switchTab(tabName) {
+        const tabs = {
+          encrypt: { btn: els.tabEncrypt, panel: els.panelEncrypt },
+          decrypt: { btn: els.tabDecrypt, panel: els.panelDecrypt },
+          sha: { btn: els.tabSha, panel: els.panelSha },
+        };
+        Object.entries(tabs).forEach(([key, pair]) => {
+          const active = key === tabName;
+          if (pair.panel) pair.panel.classList.toggle('hidden', !active);
+          if (pair.btn) {
+            pair.btn.setAttribute('aria-selected', String(active));
+            pair.btn.className = active
+              ? 'py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-[#FF6A0A] to-[#8B5CF6] text-white shadow'
+              : 'py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-zinc-100';
+          }
+        });
+      }
+
+      function concatBytes(...arrays) {
+        const total = arrays.reduce((acc, a) => acc + a.length, 0);
+        const out = new Uint8Array(total);
+        let offset = 0;
+        for (const a of arrays) {
+          out.set(a, offset);
+          offset += a.length;
+        }
+        return out;
+      }
+
+      function constantTimeEqual(a, b) {
+        if (!a || !b || a.length !== b.length) return false;
+        let diff = 0;
+        for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+        return diff === 0;
+      }
+
+      function uint8ArrayToBase64(bytes) {
+        let bin = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+        }
+        return btoa(bin);
+      }
+
+      function base64ToUint8Array(b64) {
+        const cleaned = b64.replace(/\s+/g, '');
+        if (!cleaned || cleaned.length % 4 === 1 || !/^[A-Za-z0-9+/=]+$/.test(cleaned)) {
+          throw new Error('Invalid Base64 ciphertext format.');
+        }
+        const bin = atob(cleaned);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function uint8ArrayToHex(bytes, upper = false) {
+        const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+        return upper ? hex.toUpperCase() : hex;
+      }
+
+      function hexToUint8Array(hexStr) {
+        const cleaned = hexStr.replace(/\s+/g, '').replace(/^0x/i, '');
+        if (!cleaned || cleaned.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(cleaned)) {
+          throw new Error('Invalid Hexadecimal ciphertext format.');
+        }
+        const out = new Uint8Array(cleaned.length / 2);
+        for (let i = 0; i < out.length; i++) {
+          out[i] = parseInt(cleaned.slice(i * 2, i * 2 + 2), 16);
+        }
+        return out;
+      }
+
+      function encodeCiphertext(bytes, encoding) {
+        if (encoding === 'hex') return uint8ArrayToHex(bytes, false);
+        const b64 = uint8ArrayToBase64(bytes);
+        if (encoding === 'base64url') {
+          return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+        return b64;
+      }
+
+      function decodeCiphertextAuto(raw) {
+        const trimmed = raw.trim();
+        if (/^(0x)?[0-9a-fA-F\s]+$/.test(trimmed)) {
+          const hexClean = trimmed.replace(/\s+/g, '').replace(/^0x/i, '');
+          if (hexClean.length >= 2 && hexClean.length % 2 === 0 && !/[g-zG-Z+/=]/.test(hexClean)) {
+            return { encoding: 'hex', bytes: hexToUint8Array(hexClean) };
+          }
+        }
+        if (/[-_]/.test(trimmed) && !/[+/=]/.test(trimmed)) {
+          const padLen = (4 - (trimmed.length % 4)) % 4;
+          const b64 = trimmed.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat(padLen);
+          return { encoding: 'base64url', bytes: base64ToUint8Array(b64) };
+        }
+        return { encoding: 'base64', bytes: base64ToUint8Array(trimmed) };
+      }
+
+      function isOpenSslSaltedBytes(bytes) {
+        if (!bytes || bytes.length < 16) return false;
+        const prefix = 'Salted__';
+        for (let i = 0; i < prefix.length; i++) {
+          if (bytes[i] !== prefix.charCodeAt(i)) return false;
+        }
+        return true;
+      }
+
+      // -------------------- Pure-JS MD5 (for OpenSSL EVP_BytesToKey) --------------------
+      function md5Bytes(inputBytes) {
+        function rotl(x, c) {
+          return ((x << c) | (x >>> (32 - c))) >>> 0;
+        }
+        const K = new Uint32Array([
+          0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a, 0xa8304613, 0xfd469501,
+          0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be, 0x6b901122, 0xfd987193, 0xa679438e, 0x49b40821,
+          0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa, 0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
+          0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed, 0xa9e3e905, 0xfcefa3f8, 0x676f02d9, 0x8d2a4c8a,
+          0xfffa3942, 0x8771f681, 0x6d9d6122, 0xfde5380c, 0xa4beea44, 0x4bdecfa9, 0xf6bb4b60, 0xbebfbc70,
+          0x289b7ec6, 0xeaa127fa, 0xd4ef3085, 0x04881d05, 0xd9d4d039, 0xe6db99e5, 0x1fa27cf8, 0xc4ac5665,
+          0xf4292244, 0x432aff97, 0xab9423a7, 0xfc93a039, 0x655b59c3, 0x8f0ccc92, 0xffeff47d, 0x85845dd1,
+          0x6fa87e4f, 0xfe2ce6e0, 0xa3014314, 0x4e0811a1, 0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391,
+        ]);
+        const S = [
+          7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+          5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+          4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+          6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
+        ];
+
+        const origLen = inputBytes.length;
+        const padLen = (((origLen + 8) >>> 6) + 1) << 6;
+        const buf = new Uint8Array(padLen);
+        buf.set(inputBytes, 0);
+        buf[origLen] = 0x80;
+        const bitLen = BigInt(origLen) * 8n;
+        const dv = new DataView(buf.buffer);
+        dv.setUint32(padLen - 8, Number(bitLen & 0xffffffffn), true);
+        dv.setUint32(padLen - 4, Number((bitLen >> 32n) & 0xffffffffn), true);
+
+        let a0 = 0x67452301;
+        let b0 = 0xefcdab89;
+        let c0 = 0x98badcfe;
+        let d0 = 0x10325476;
+
+        for (let offset = 0; offset < padLen; offset += 64) {
+          const M = new Uint32Array(16);
+          for (let j = 0; j < 16; j++) M[j] = dv.getUint32(offset + j * 4, true);
+
+          let A = a0;
+          let B = b0;
+          let C = c0;
+          let D = d0;
+
+          for (let i = 0; i < 64; i++) {
+            let F;
+            let g;
+            if (i < 16) {
+              F = (B & C) | (~B & D);
+              g = i;
+            } else if (i < 32) {
+              F = (D & B) | (~D & C);
+              g = (5 * i + 1) % 16;
+            } else if (i < 48) {
+              F = B ^ C ^ D;
+              g = (3 * i + 5) % 16;
+            } else {
+              F = C ^ (B | ~D);
+              g = (7 * i) % 16;
+            }
+            F = (F + A + K[i] + M[g]) >>> 0;
+            A = D;
+            D = C;
+            C = B;
+            B = (B + rotl(F, S[i])) >>> 0;
+          }
+
+          a0 = (a0 + A) >>> 0;
+          b0 = (b0 + B) >>> 0;
+          c0 = (c0 + C) >>> 0;
+          d0 = (d0 + D) >>> 0;
+        }
+
+        const out = new Uint8Array(16);
+        const outDv = new DataView(out.buffer);
+        outDv.setUint32(0, a0, true);
+        outDv.setUint32(4, b0, true);
+        outDv.setUint32(8, c0, true);
+        outDv.setUint32(12, d0, true);
+        return out;
+      }
+
+      function openSslEvpBytesToKey(passwordStr, salt8, keyLen, ivLen) {
+        const pwBytes = textEncoder.encode(passwordStr);
+        const totalNeeded = keyLen + ivLen;
+        const blocks = [];
+        let accLen = 0;
+        let prev = new Uint8Array(0);
+        while (accLen < totalNeeded) {
+          prev = md5Bytes(concatBytes(prev, pwBytes, salt8));
+          blocks.push(prev);
+          accLen += prev.length;
+        }
+        const full = concatBytes(...blocks);
+        return {
+          key: full.subarray(0, keyLen),
+          iv: full.subarray(keyLen, keyLen + ivLen),
+        };
+      }
+
+      function updateUtf8Stats(str, targetEl) {
+        if (!targetEl) return;
+        const chars = Array.from(str).length;
+        const bytes = textEncoder.encode(str).length;
+        targetEl.textContent = `${chars.toLocaleString()} ${chars === 1 ? 'char' : 'chars'} • ${bytes.toLocaleString()} ${bytes === 1 ? 'byte' : 'bytes'}`;
+      }
+
+      function updateEncryptOutputStats() {
+        if (!els.encryptOutput || !els.encryptOutputStats) return;
+        const len = els.encryptOutput.value.length;
+        els.encryptOutputStats.textContent = `${len.toLocaleString()} ${len === 1 ? 'char' : 'chars'}`;
+      }
+
+      function inspectDecryptPayloadHeader() {
+        const raw = els.decryptInput ? els.decryptInput.value.trim() : '';
+        updateUtf8Stats(raw, els.decryptInputStats);
+
+        if (!raw) {
+          if (els.decryptDetectedBadge) els.decryptDetectedBadge.textContent = 'Awaiting Payload';
+          if (els.inspectorHeaderByte) els.inspectorHeaderByte.textContent = 'Header: —';
+          if (els.inspectorEncoding) els.inspectorEncoding.textContent = 'Encoding: —';
+          if (els.inspectorByteSize) els.inspectorByteSize.textContent = 'Binary Size: 0 B';
+          return;
+        }
+
+        try {
+          const { encoding, bytes } = decodeCiphertextAuto(raw);
+          if (isOpenSslSaltedBytes(bytes)) {
+            if (els.decryptDetectedBadge) els.decryptDetectedBadge.textContent = 'Detected: OpenSSL Salted__ AES-256-CBC';
+            if (els.inspectorHeaderByte) els.inspectorHeaderByte.textContent = 'Header: Salted__ (OpenSSL AES-256-CBC)';
+            if (els.inspectorEncoding) els.inspectorEncoding.textContent = `Encoding: ${encoding.toUpperCase()}`;
+            if (els.inspectorByteSize) els.inspectorByteSize.textContent = `Binary Size: ${bytes.length.toLocaleString()} B`;
+            return;
+          }
+          const ver = bytes[0];
+          const methodKey = REVERSE_VERSION_MAP[ver];
+          const methodName = methodKey ? METHOD_META[methodKey].name : 'Raw / Web Mode';
+          if (els.decryptDetectedBadge) {
+            els.decryptDetectedBadge.textContent = methodKey ? `Detected: ${methodName}` : `Header 0x${ver.toString(16).padStart(2, '0')}`;
+          }
+          if (els.inspectorHeaderByte) {
+            els.inspectorHeaderByte.textContent = `Header: 0x${ver.toString(16).padStart(2, '0')} (${methodName})`;
+          }
+          if (els.inspectorEncoding) els.inspectorEncoding.textContent = `Encoding: ${encoding.toUpperCase()}`;
+          if (els.inspectorByteSize) els.inspectorByteSize.textContent = `Binary Size: ${bytes.length.toLocaleString()} B`;
+        } catch {
+          if (els.decryptDetectedBadge) els.decryptDetectedBadge.textContent = 'Malformed Format';
+          if (els.inspectorHeaderByte) els.inspectorHeaderByte.textContent = 'Header: Invalid';
+          if (els.inspectorEncoding) els.inspectorEncoding.textContent = 'Encoding: Unknown';
+          if (els.inspectorByteSize) els.inspectorByteSize.textContent = 'Binary Size: —';
+        }
+      }
+
+      function copyTextToClipboard(text, labelTarget, resetText) {
+        if (!text) return;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          copied = false;
+        }
+        document.body.removeChild(ta);
+
+        if (copied) {
+          if (labelTarget) {
+            const orig = resetText || labelTarget.textContent;
+            labelTarget.textContent = 'Copied!';
+            setTimeout(() => {
+              labelTarget.textContent = orig;
+            }, 1400);
+          }
+          showBanner('success', 'Copied to clipboard.');
+        } else {
+          showBanner('error', 'Clipboard copy was blocked by browser permissions.');
+        }
+      }
+
+      function downloadTextFile(filename, content) {
+        const blob = new Blob([content], { type: 'application/x-pem-file;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showBanner('success', `Downloaded ${filename}`);
+      }
+
+      function downloadBinaryFile(filename, bytes) {
+        const blob = new Blob([bytes], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showBanner('success', `Downloaded ${filename}`);
+      }
+
+      function bindDropzone(dropzoneEl, onFile) {
+        if (!dropzoneEl) return;
+        ['dragenter', 'dragover'].forEach(ev => {
+          dropzoneEl.addEventListener(ev, e => {
+            e.preventDefault();
+            dropzoneEl.classList.add('ring-2', 'ring-[#FF6A0A]/50');
+          });
+        });
+        ['dragleave', 'drop'].forEach(ev => {
+          dropzoneEl.addEventListener(ev, e => {
+            e.preventDefault();
+            dropzoneEl.classList.remove('ring-2', 'ring-[#FF6A0A]/50');
+          });
+        });
+        dropzoneEl.addEventListener('drop', e => {
+          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f) onFile(f);
+        });
+      }
+
+      const FILE_MAGIC = new Uint8Array([0x43, 0x56, 0x46, 0x31]);
+      function packFilePayload(filename, fileBytes) {
+        const nameBytes = textEncoder.encode(filename);
+        const lenBytes = new Uint8Array(2);
+        new DataView(lenBytes.buffer).setUint16(0, nameBytes.length, false);
+        return concatBytes(FILE_MAGIC, lenBytes, nameBytes, fileBytes);
+      }
+
+      function maybeUnpackFileBytes(decryptedBytes) {
+        if (
+          decryptedBytes.length >= 6 &&
+          decryptedBytes[0] === FILE_MAGIC[0] &&
+          decryptedBytes[1] === FILE_MAGIC[1] &&
+          decryptedBytes[2] === FILE_MAGIC[2] &&
+          decryptedBytes[3] === FILE_MAGIC[3]
+        ) {
+          const nameLen = new DataView(decryptedBytes.buffer, decryptedBytes.byteOffset + 4, 2).getUint16(0, false);
+          if (decryptedBytes.length >= 6 + nameLen) {
+            const rawName = textDecoder.decode(decryptedBytes.subarray(6, 6 + nameLen)) || 'restored-file';
+            const cleanName = rawName.replace(/[\\/]/g, '_');
+            const payloadBytes = decryptedBytes.subarray(6 + nameLen);
+            return { isFile: true, filename: cleanName, bytes: payloadBytes };
+          }
+        }
+        return { isFile: false, filename: '', bytes: decryptedBytes };
+      }
+
+      function updatePasswordStrength() {
+        if (!els.encryptPassword || !els.passwordStrengthLabel) return;
+        const pw = els.encryptPassword.value;
+        if (!pw) {
+          els.passwordStrengthLabel.textContent = 'Strength: Empty';
+          els.passwordStrengthLabel.className = 'text-zinc-400';
+          els.passwordEntropyLabel.textContent = '0 bits entropy';
+          els.passwordStrengthBar.style.width = '0%';
+          return;
+        }
+        let pool = 0;
+        if (/[a-z]/.test(pw)) pool += 26;
+        if (/[A-Z]/.test(pw)) pool += 26;
+        if (/[0-9]/.test(pw)) pool += 10;
+        if (/[^A-Za-z0-9]/.test(pw)) pool += 32;
+        if (pool === 0) pool = 26;
+
+        const entropyBits = Math.round(pw.length * Math.log2(pool));
+        const pct = Math.min(100, Math.round((entropyBits / 128) * 100));
+        els.passwordStrengthBar.style.width = `${Math.max(8, pct)}%`;
+        els.passwordEntropyLabel.textContent = `${entropyBits} bits entropy`;
+
+        if (entropyBits < 45) {
+          els.passwordStrengthLabel.textContent = 'Strength: Weak';
+          els.passwordStrengthLabel.className = 'text-rose-400 font-semibold';
+        } else if (entropyBits < 75) {
+          els.passwordStrengthLabel.textContent = 'Strength: Fair';
+          els.passwordStrengthLabel.className = 'text-amber-300 font-semibold';
+        } else if (entropyBits < 105) {
+          els.passwordStrengthLabel.textContent = 'Strength: Strong';
+          els.passwordStrengthLabel.className = 'text-orange-300 font-semibold';
+        } else {
+          els.passwordStrengthLabel.textContent = 'Strength: Vault-Grade';
+          els.passwordStrengthLabel.className = 'text-emerald-400 font-semibold';
+        }
+      }
+
+      function renderSimpleQrCanvas(text) {
+        const canvas = els.qrCanvas;
+        if (!canvas) return null;
+        const bytes = textEncoder.encode(text);
+        if (bytes.length > 280) {
+          return { ok: false, reason: `Payload is ${bytes.length} bytes (max ~280 bytes for QR).` };
+        }
+        const size = 29;
+        const matrix = Array.from({ length: size }, () => Array(size).fill(false));
+        const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+        function placeFinder(r0, c0) {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = r0 + r;
+              const cc = c0 + c;
+              if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+              const inOuter = r === 0 || r === 6 || c === 0 || c === 6;
+              const inInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              const isBorder = r === -1 || r === 7 || c === -1 || c === 7;
+              matrix[rr][cc] = !isBorder && (inOuter || inInner);
+              reserved[rr][cc] = true;
+            }
+          }
+        }
+        placeFinder(0, 0);
+        placeFinder(0, size - 7);
+        placeFinder(size - 7, 0);
+
+        for (let i = 8; i < size - 8; i++) {
+          const val = i % 2 === 0;
+          matrix[6][i] = val;
+          reserved[6][i] = true;
+          matrix[i][6] = val;
+          reserved[i][6] = true;
+        }
+
+        const bits = [];
+        const len = Math.min(bytes.length, 4095);
+        for (let i = 11; i >= 0; i--) bits.push((len >>> i) & 1);
+        for (let i = 0; i < bytes.length; i++) {
+          for (let b = 7; b >= 0; b--) bits.push((bytes[i] >>> b) & 1);
+        }
+        const padPattern = [0xec, 0x11];
+        let padIdx = 0;
+        while (bits.length < 4000) {
+          const byteVal = padPattern[padIdx++ % 2];
+          for (let b = 7; b >= 0; b--) bits.push((byteVal >>> b) & 1);
+        }
+
+        let bitCursor = 0;
+        let upward = true;
+        for (let col = size - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (let step = 0; step < size; step++) {
+            const row = upward ? size - 1 - step : step;
+            for (let dx = 0; dx < 2; dx++) {
+              const c = col - dx;
+              if (!reserved[row][c]) {
+                const bitVal = bits[bitCursor % bits.length] === 1;
+                bitCursor++;
+                matrix[row][c] = ((row + c) % 2) === 0 ? !bitVal : bitVal;
+              }
+            }
+          }
+          upward = !upward;
+        }
+
+        const scale = 6;
+        const quiet = 2;
+        const pxSize = (size + quiet * 2) * scale;
+        canvas.width = pxSize;
+        canvas.height = pxSize;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, pxSize, pxSize);
+        ctx.fillStyle = '#09090D';
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (matrix[r][c]) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+          }
+        }
+        return { ok: true, byteCount: bytes.length };
+      }
+
+      // -------------------- Pure-JS ChaCha20 & Poly1305 (RFC 8439) --------------------
+      function rotl32(v, c) {
+        return ((v << c) | (v >>> (32 - c))) >>> 0;
+      }
+
+      function chacha20QuarterRound(s, a, b, c, d) {
+        s[a] = (s[a] + s[b]) >>> 0; s[d] = rotl32(s[d] ^ s[a], 16);
+        s[c] = (s[c] + s[d]) >>> 0; s[b] = rotl32(s[b] ^ s[c], 12);
+        s[a] = (s[a] + s[b]) >>> 0; s[d] = rotl32(s[d] ^ s[a], 8);
+        s[c] = (s[c] + s[d]) >>> 0; s[b] = rotl32(s[b] ^ s[c], 7);
+      }
+
+      function chacha20Block(keyBytes, counter, nonceBytes) {
+        const dvKey = new DataView(keyBytes.buffer, keyBytes.byteOffset, keyBytes.byteLength);
+        const dvNonce = new DataView(nonceBytes.buffer, nonceBytes.byteOffset, nonceBytes.byteLength);
+        const state = new Uint32Array([
+          0x61707865, 0x3320646e, 0x79622d32, 0x6b206574,
+          dvKey.getUint32(0, true), dvKey.getUint32(4, true), dvKey.getUint32(8, true), dvKey.getUint32(12, true),
+          dvKey.getUint32(16, true), dvKey.getUint32(20, true), dvKey.getUint32(24, true), dvKey.getUint32(28, true),
+          counter >>> 0,
+          dvNonce.getUint32(0, true), dvNonce.getUint32(4, true), dvNonce.getUint32(8, true),
+        ]);
+        const working = new Uint32Array(state);
+        for (let i = 0; i < 10; i++) {
+          chacha20QuarterRound(working, 0, 4, 8, 12);
+          chacha20QuarterRound(working, 1, 5, 9, 13);
+          chacha20QuarterRound(working, 2, 6, 10, 14);
+          chacha20QuarterRound(working, 3, 7, 11, 15);
+          chacha20QuarterRound(working, 0, 5, 10, 15);
+          chacha20QuarterRound(working, 1, 6, 11, 12);
+          chacha20QuarterRound(working, 2, 7, 8, 13);
+          chacha20QuarterRound(working, 3, 4, 9, 14);
+        }
+        const out = new Uint8Array(64);
+        const dvOut = new DataView(out.buffer);
+        for (let i = 0; i < 16; i++) {
+          dvOut.setUint32(i * 4, (working[i] + state[i]) >>> 0, true);
+        }
+        return out;
+      }
+
+      function chacha20Xor(keyBytes, counter, nonceBytes, dataBytes) {
+        const out = new Uint8Array(dataBytes.length);
+        let offset = 0;
+        let ctr = counter >>> 0;
+        while (offset < dataBytes.length) {
+          const block = chacha20Block(keyBytes, ctr++, nonceBytes);
+          const n = Math.min(64, dataBytes.length - offset);
+          for (let i = 0; i < n; i++) out[offset + i] = dataBytes[offset + i] ^ block[i];
+          offset += n;
+        }
+        return out;
+      }
+
+      function poly1305Mac(oneTimeKey32, msgBytes) {
+        const rBytes = oneTimeKey32.subarray(0, 16).slice();
+        rBytes[3] &= 15; rBytes[7] &= 15; rBytes[11] &= 15; rBytes[15] &= 15;
+        rBytes[4] &= 252; rBytes[8] &= 252; rBytes[12] &= 252;
+
+        function leBytesToBigInt(arr) {
+          let res = 0n;
+          for (let i = arr.length - 1; i >= 0; i--) res = (res << 8n) + BigInt(arr[i]);
+          return res;
+        }
+
+        const r = leBytesToBigInt(rBytes);
+        const s = leBytesToBigInt(oneTimeKey32.subarray(16, 32));
+        const p = (1n << 130n) - 5n;
+        let acc = 0n;
+
+        for (let i = 0; i < msgBytes.length; i += 16) {
+          const chunk = msgBytes.subarray(i, Math.min(i + 16, msgBytes.length));
+          const padded = new Uint8Array(chunk.length + 1);
+          padded.set(chunk, 0);
+          padded[chunk.length] = 1;
+          acc = ((acc + leBytesToBigInt(padded)) * r) % p;
+        }
+        acc = (acc + s) % (1n << 128n);
+
+        const tag = new Uint8Array(16);
+        for (let i = 0; i < 16; i++) {
+          tag[i] = Number((acc >> BigInt(i * 8)) & 0xffn);
+        }
+        return tag;
+      }
+
+      function chacha20Poly1305Encrypt(key32, nonce12, plaintextBytes) {
+        const otk = chacha20Block(key32, 0, nonce12).subarray(0, 32);
+        const ciphertext = chacha20Xor(key32, 1, nonce12, plaintextBytes);
+        const tag = poly1305Mac(otk, ciphertext);
+        return concatBytes(ciphertext, tag);
+      }
+
+      function chacha20Poly1305Decrypt(key32, nonce12, ctWithTag) {
+        if (ctWithTag.length < 16) throw new Error('Invalid ChaCha20-Poly1305 payload.');
+        const ciphertext = ctWithTag.subarray(0, ctWithTag.length - 16);
+        const givenTag = ctWithTag.subarray(ctWithTag.length - 16);
+        const otk = chacha20Block(key32, 0, nonce12).subarray(0, 32);
+        const expectedTag = poly1305Mac(otk, ciphertext);
+        if (!constantTimeEqual(givenTag, expectedTag)) {
+          throw new Error('Authentication failed: wrong password or tampered ciphertext.');
+        }
+        return chacha20Xor(key32, 1, nonce12, ciphertext);
+      }
+
+      // -------------------- Pure-JS SHA3-256 (FIPS 202) --------------------
+      const KECCAK_RC = [
+        0x0000000000000001n, 0x0000000000008082n, 0x800000000000808an, 0x8000000080008000n,
+        0x000000000000808bn, 0x0000000080000001n, 0x8000000080008081n, 0x8000000000008009n,
+        0x000000000000008an, 0x0000000000000088n, 0x0000000080008009n, 0x000000008000000an,
+        0x000000008000808bn, 0x800000000000008bn, 0x8000000000008089n, 0x8000000000008003n,
+        0x8000000000008002n, 0x0000000000000080n, 0x000000000000800an, 0x800000008000000an,
+        0x8000000080008081n, 0x8000000000008080n, 0x0000000080000001n, 0x8000000080008008n,
+      ];
+
+      const KECCAK_ROTC = [
+        0, 1, 62, 28, 27, 36, 44, 6, 55, 20, 3, 10, 43, 25, 39, 41, 45, 15, 21, 8, 18, 2, 61, 56, 14,
+      ];
+
+      const KECCAK_PIL = [
+        0, 10, 20, 5, 15, 16, 1, 11, 21, 6, 12, 22, 7, 17, 2, 18, 3, 13, 23, 8, 24, 9, 19, 4, 14,
+      ];
+
+      function rotl64(x, n) {
+        const s = BigInt(n);
+        return ((x << s) | (x >> (64n - s))) & 0xffffffffffffffffn;
+      }
+
+      function keccakF1600(state) {
+        for (let round = 0; round < 24; round++) {
+          const C = new Array(5).fill(0n);
+          for (let x = 0; x < 5; x++) {
+            C[x] = state[x] ^ state[x + 5] ^ state[x + 10] ^ state[x + 15] ^ state[x + 20];
+          }
+          const D = new Array(5);
+          for (let x = 0; x < 5; x++) {
+            D[x] = C[(x + 4) % 5] ^ rotl64(C[(x + 1) % 5], 1);
+          }
+          for (let i = 0; i < 25; i++) state[i] ^= D[i % 5];
+
+          const B = new Array(25);
+          for (let i = 0; i < 25; i++) B[KECCAK_PIL[i]] = rotl64(state[i], KECCAK_ROTC[i]);
+
+          for (let y = 0; y < 25; y += 5) {
+            for (let x = 0; x < 5; x++) {
+              state[x + y] = B[x + y] ^ ((~B[((x + 1) % 5) + y]) & B[((x + 2) % 5) + y]);
+            }
+          }
+          state[0] ^= KECCAK_RC[round];
+        }
+      }
+
+      function sha3_256Bytes(inputBytes) {
+        const rate = 136;
+        const paddedLen = Math.ceil((inputBytes.length + 1) / rate) * rate;
+        const padded = new Uint8Array(paddedLen);
+        padded.set(inputBytes, 0);
+        padded[inputBytes.length] |= 0x06;
+        padded[paddedLen - 1] |= 0x80;
+
+        const state = new Array(25).fill(0n);
+        const dv = new DataView(padded.buffer);
+        for (let offset = 0; offset < paddedLen; offset += rate) {
+          for (let lane = 0; lane < rate / 8; lane++) {
+            state[lane] ^= dv.getBigUint64(offset + lane * 8, true);
+          }
+          keccakF1600(state);
+        }
+
+        const out = new Uint8Array(32);
+        const outDv = new DataView(out.buffer);
+        for (let i = 0; i < 4; i++) outDv.setBigUint64(i * 8, state[i], true);
+        return out;
+      }
+
+      // -------------------- Key Derivation & PEM Helpers --------------------
+      async function derivePbkdf2Bits(password, saltBytes, hashAlg, totalBits) {
+        const baseKey = await crypto.subtle.importKey('raw', textEncoder.encode(password), 'PBKDF2', false, ['deriveBits']);
+        const derived = await crypto.subtle.deriveBits(
+          { name: 'PBKDF2', salt: saltBytes, iterations: pbkdf2Iterations, hash: hashAlg },
+          baseKey,
+          totalBits
+        );
+        return new Uint8Array(derived);
+      }
+
+      function arrayBufferToPem(buf, label) {
+        const b64 = uint8ArrayToBase64(new Uint8Array(buf));
+        const lines = b64.match(/.{1,64}/g) || [];
+        return `-----BEGIN ${label}-----\n${lines.join('\n')}\n-----END ${label}-----`;
+      }
+
+      function pemToArrayBuffer(pem, expectedLabel) {
+        const normalized = pem.trim().replace(/\r\n/g, '\n');
+        const re = new RegExp(`-----BEGIN ${expectedLabel}-----([\\s\\S]+?)-----END ${expectedLabel}-----`);
+        const match = normalized.match(re);
+        if (!match) throw new Error(`Expected a valid -----BEGIN ${expectedLabel}----- block.`);
+        return base64ToUint8Array(match[1].replace(/\s+/g, '')).buffer;
+      }
+
+      function generateStrongPassphrase() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*()-_=+';
+        const rand = crypto.getRandomValues(new Uint8Array(24));
+        let out = '';
+        for (let i = 0; i < rand.length; i++) out += chars[rand[i] % chars.length];
+        if (els.encryptPassword) {
+          els.encryptPassword.value = out;
+          els.encryptPassword.type = 'text';
+        }
+        if (els.toggleEncryptPass) els.toggleEncryptPass.textContent = 'Hide';
+        if (els.copyGenPassBtn) els.copyGenPassBtn.classList.remove('hidden');
+        updatePasswordStrength();
+        showBanner('success', 'Generated a 24-character cryptographic key.');
+      }
+
+      async function generateRsaKeypair() {
+        if (!hasSubtleCrypto) {
+          showBanner('error', 'Web Crypto API required for RSA key generation.');
+          return;
+        }
+        const modulusLength = parseInt(els.rsaKeySize && els.rsaKeySize.value, 10) || 2048;
+        if (els.generateRsaBtn) els.generateRsaBtn.disabled = true;
+        if (els.generateRsaLabel) els.generateRsaLabel.textContent = `Generating ${modulusLength}-bit...`;
+        try {
+          const kp = await crypto.subtle.generateKey(
+            { name: 'RSA-OAEP', modulusLength, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+            true,
+            ['encrypt', 'decrypt']
+          );
+          const pubPem = arrayBufferToPem(await crypto.subtle.exportKey('spki', kp.publicKey), 'PUBLIC KEY');
+          const privPem = arrayBufferToPem(await crypto.subtle.exportKey('pkcs8', kp.privateKey), 'PRIVATE KEY');
+
+          if (els.encryptRsaPublic) els.encryptRsaPublic.value = pubPem;
+          if (els.generatedRsaPrivatePreview) els.generatedRsaPrivatePreview.value = privPem;
+          if (els.generatedPrivateKeyBox) els.generatedPrivateKeyBox.classList.remove('hidden');
+          if (els.decryptRsaPrivate && !els.decryptRsaPrivate.value.trim()) els.decryptRsaPrivate.value = privPem;
+          showBanner('success', `Generated ${modulusLength}-bit RSA-OAEP keypair.`);
+        } catch (err) {
+          showBanner('error', `RSA key generation failed: ${err.message || err}`);
+        } finally {
+          if (els.generateRsaBtn) els.generateRsaBtn.disabled = false;
+          if (els.generateRsaLabel) els.generateRsaLabel.textContent = 'Generate Keypair';
+        }
+      }
+
+      function syncDecryptKeyUI(overrideMethod) {
+        const selected = overrideMethod || (els.decryptMethod && els.decryptMethod.value) || 'auto';
+        const needsRsa = selected === 'rsa-hybrid';
+        if (els.decryptPasswordSection) els.decryptPasswordSection.classList.toggle('hidden', needsRsa);
+        if (els.decryptRsaSection) els.decryptRsaSection.classList.toggle('hidden', !needsRsa);
+      }
+
+      function syncEncryptMethodUI() {
+        const method = els.encryptMethod.value;
+        const meta = METHOD_META[method] || METHOD_META['openssl-aes-256-cbc'];
+
+        els.encryptMethodBadge.textContent = meta.badge;
+        els.encryptMethodBadge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium border ${meta.badgeClass}`;
+        els.encryptMethodDesc.textContent = meta.desc;
+        els.encryptActionLabel.textContent = meta.buttonLabel;
+
+        if (els.encryptEducationalWarning) {
+          els.encryptEducationalWarning.classList.toggle('hidden', method !== 'xor-vigenere');
+        }
+
+        if (method === 'rsa-hybrid') {
+          els.encryptPasswordSection.classList.add('hidden');
+          els.encryptRsaSection.classList.remove('hidden');
+        } else {
+          els.encryptPasswordSection.classList.remove('hidden');
+          els.encryptRsaSection.classList.add('hidden');
+          els.encryptKdfNote.textContent = method === 'openssl-aes-256-cbc'
+            ? meta.kdfNote
+            : `${meta.kdfNote} (Active KDF iterations: ${pbkdf2Iterations.toLocaleString()})`;
+        }
+      }
+
+      // -------------------- Cipher Encryption & Decryption --------------------
+      async function encryptWithMethod(method, plaintext, password, rsaPublicPem) {
+        const ptBytes = textEncoder.encode(plaintext);
+
+        if (method === 'openssl-aes-256-cbc') {
+          if (!hasSubtleCrypto) throw new Error('Web Crypto API unavailable.');
+          if (!password) throw new Error('Enter a password or passphrase for OpenSSL Salted__ AES-256-CBC.');
+          const salt8 = crypto.getRandomValues(new Uint8Array(8));
+          const { key, iv } = openSslEvpBytesToKey(password, salt8, 32, 16);
+          const cbcKey = await crypto.subtle.importKey('raw', key, 'AES-CBC', false, ['encrypt']);
+          const ctBuf = await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, cbcKey, ptBytes);
+          const saltedPrefix = textEncoder.encode('Salted__');
+          const packed = concatBytes(saltedPrefix, salt8, new Uint8Array(ctBuf));
+          const b64Out = uint8ArrayToBase64(packed);
+          const recipe = [
+            'Format: OpenSSL Salted__ Base64 (starts with U2FsdGVkX1...)',
+            'Algorithm: AES-256-CBC (MD5 EVP_BytesToKey, PKCS#7 padding)',
+            'On external OpenSSL / AES web tools: choose aes-256-cbc (OpenSSL/Salted__), paste the U2FsdGVkX1... text, and enter your passphrase.',
+            'CLI equivalent: openssl enc -aes-256-cbc -d -a -md md5 -pass pass:"YOUR_PASSPHRASE"',
+          ].join('\n');
+          return { bytes: packed, forceBase64: true, encodedOverride: b64Out, recipe };
+        }
+
+        if (method === 'aes-gcm') {
+          if (!hasSubtleCrypto) throw new Error('Web Crypto API unavailable.');
+          if (!password) throw new Error('Enter a password or key for AES-256-GCM.');
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const keyBytes = await derivePbkdf2Bits(password, salt, 'SHA-256', 256);
+          const cryptoKey = await crypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['encrypt']);
+          const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cryptoKey, ptBytes);
+          return concatBytes(new Uint8Array([VERSION_MAP['aes-gcm']]), salt, iv, new Uint8Array(ctBuf));
+        }
+
+        if (method === 'chacha20') {
+          if (!hasSubtleCrypto) throw new Error('Web Crypto API unavailable.');
+          if (!password) throw new Error('Enter a password or key for ChaCha20-Poly1305.');
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const nonce = crypto.getRandomValues(new Uint8Array(12));
+          const key32 = await derivePbkdf2Bits(password, salt, 'SHA-256', 256);
+          const sealed = chacha20Poly1305Encrypt(key32, nonce, ptBytes);
+          return concatBytes(new Uint8Array([VERSION_MAP['chacha20']]), salt, nonce, sealed);
+        }
+
+        if (method === 'rsa-hybrid') {
+          if (!hasSubtleCrypto) throw new Error('Web Crypto API unavailable.');
+          if (!rsaPublicPem || !rsaPublicPem.trim()) throw new Error('Paste or generate a recipient RSA public key PEM.');
+          const pubKeyDer = pemToArrayBuffer(rsaPublicPem, 'PUBLIC KEY');
+          const rsaPubKey = await crypto.subtle.importKey(
+            'spki',
+            pubKeyDer,
+            { name: 'RSA-OAEP', hash: 'SHA-256' },
+            false,
+            ['encrypt']
+          );
+          const aesRawKey = crypto.getRandomValues(new Uint8Array(32));
+          const aesKey = await crypto.subtle.importKey('raw', aesRawKey, 'AES-GCM', false, ['encrypt']);
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, ptBytes);
+          const wrappedKeyBuf = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, rsaPubKey, aesRawKey);
+          const wrappedKeyBytes = new Uint8Array(wrappedKeyBuf);
+          const lenBytes = new Uint8Array(2);
+          new DataView(lenBytes.buffer).setUint16(0, wrappedKeyBytes.length, false);
+          return concatBytes(new Uint8Array([VERSION_MAP['rsa-hybrid']]), lenBytes, wrappedKeyBytes, iv, new Uint8Array(ctBuf));
+        }
+
+        if (method === 'aes-ctr-hmac') {
+          if (!hasSubtleCrypto) throw new Error('Web Crypto API unavailable.');
+          if (!password) throw new Error('Enter a password or key for AES-256-CTR + HMAC-SHA256.');
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const iv = crypto.getRandomValues(new Uint8Array(16));
+          const keyMaterial = await derivePbkdf2Bits(password, salt, 'SHA-512', 512);
+          const encKeyBytes = keyMaterial.subarray(0, 32);
+          const macKeyBytes = keyMaterial.subarray(32, 64);
+
+          const ctrKey = await crypto.subtle.importKey('raw', encKeyBytes, 'AES-CTR', false, ['encrypt']);
+          const ctBuf = await crypto.subtle.encrypt({ name: 'AES-CTR', counter: iv, length: 64 }, ctrKey, ptBytes);
+          const ctBytes = new Uint8Array(ctBuf);
+
+          const headerAndBody = concatBytes(new Uint8Array([VERSION_MAP['aes-ctr-hmac']]), salt, iv, ctBytes);
+          const hmacKey = await crypto.subtle.importKey('raw', macKeyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+          const macBuf = await crypto.subtle.sign('HMAC', hmacKey, headerAndBody);
+          return concatBytes(headerAndBody, new Uint8Array(macBuf));
+        }
+
+        if (method === 'xor-vigenere') {
+          if (!password) throw new Error('Enter a password or key for XOR + Vigenère.');
+          const salt = crypto.getRandomValues(new Uint8Array(8));
+          const codepoints = Array.from(plaintext).map(ch => ch.codePointAt(0));
+          const keyCodepoints = Array.from(password).map(ch => ch.codePointAt(0));
+          const shifted = codepoints.map((cp, idx) => {
+            const k = keyCodepoints[idx % keyCodepoints.length];
+            return (cp + k + salt[idx % salt.length]) % 0x110000;
+          });
+          const shiftedStr = String.fromCodePoint(...shifted);
+          const shiftedBytes = textEncoder.encode(shiftedStr);
+
+          const streamOut = new Uint8Array(shiftedBytes.length);
+          let blockIdx = 0;
+          let keystream = new Uint8Array(0);
+          for (let i = 0; i < shiftedBytes.length; i++) {
+            if (i % 32 === 0) {
+              const seed = concatBytes(textEncoder.encode(password), salt, new Uint8Array([blockIdx & 0xff, (blockIdx >>> 8) & 0xff]));
+              const digestBuf = await crypto.subtle.digest('SHA-256', seed);
+              keystream = new Uint8Array(digestBuf);
+              blockIdx++;
+            }
+            streamOut[i] = shiftedBytes[i] ^ keystream[i % 32];
+          }
+          return { bytes: concatBytes(new Uint8Array([VERSION_MAP['xor-vigenere']]), salt, streamOut), recipe: '' };
+        }
+
+        if (method === 'web-aes-256-cbc') {
+          if (!hasSubtleCrypto) throw new Error('Web Crypto API unavailable.');
+          if (!password) throw new Error('Enter a password or key for Universal Web AES-256-CBC.');
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const iv = crypto.getRandomValues(new Uint8Array(16));
+          const keyBytes = await derivePbkdf2Bits(password, salt, 'SHA-256', 256);
+          const cbcKey = await crypto.subtle.importKey('raw', keyBytes, 'AES-CBC', false, ['encrypt']);
+          const ctBuf = await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, cbcKey, ptBytes);
+          const ctBytes = new Uint8Array(ctBuf);
+          const recipe = [
+            'Cipher: AES-256-CBC (PKCS#7 padding)',
+            `IV (Hex): ${uint8ArrayToHex(iv)}`,
+            `Salt (Hex): ${uint8ArrayToHex(salt)}`,
+            `PBKDF2: SHA-256, ${pbkdf2Iterations} iterations, 256-bit key`,
+            'Note: Send your password separately.',
+          ].join('\n');
+          return { bytes: ctBytes, recipe };
+        }
+
+        throw new Error('Unknown encryption cipher.');
+      }
+
+      async function decryptWithMethod(method, payloadBytes, password, rsaPrivatePem, manualRecipe = '') {
+        if (!payloadBytes || payloadBytes.length < 2) {
+          throw new Error('Ciphertext payload is too short.');
+        }
+
+        if (method === 'openssl-aes-256-cbc') {
+          if (!hasSubtleCrypto) throw new Error('Web Crypto API unavailable.');
+          if (!password) throw new Error('Enter the decryption passphrase.');
+          if (!isOpenSslSaltedBytes(payloadBytes) || payloadBytes.length < 32) {
+            throw new Error('Expected OpenSSL Salted__ (U2FsdGVkX1...) Base64 ciphertext.');
+          }
+          const salt8 = payloadBytes.subarray(8, 16);
+          const ct = payloadBytes.subarray(16);
+          const { key, iv } = openSslEvpBytesToKey(password, salt8, 32, 16);
+          const cbcKey = await crypto.subtle.importKey('raw', key, 'AES-CBC', false, ['decrypt']);
+          try {
+            const ptBuf = await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, cbcKey, ct);
+            return textDecoder.decode(ptBuf);
+          } catch {
+            throw new Error('OpenSSL AES-256-CBC decryption failed: wrong passphrase or corrupted ciphertext.');
+          }
+        }
+
+        const expectedVer = VERSION_MAP[method];
+        if (expectedVer && payloadBytes[0] !== expectedVer) {
+          throw new Error(`Payload header 0x${payloadBytes[0].toString(16).padStart(2, '0')} does not match selected cipher ${METHOD_META[method].name}.`);
+        }
+
+        if (method === 'aes-gcm') {
+          if (!hasSubtleCrypto) throw new Error('Web Crypto API unavailable.');
+          if (!password) throw new Error('Enter the decryption password.');
+          if (payloadBytes.length < 1 + 16 + 12 + 16) throw new Error('AES-256-GCM payload is truncated.');
+          const salt = payloadBytes.subarray(1, 17);
+          const iv = payloadBytes.subarray(17, 29);
+          const ct = payloadBytes.subarray(29);
+          const keyBytes = await derivePbkdf2Bits(password, salt, 'SHA-256', 256);
+          const cryptoKey = await crypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['decrypt']);
+          try {
+            const ptBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cryptoKey, ct);
+            return textDecoder.decode(ptBuf);
+          } catch {
+            throw new Error('Decryption failed: wrong password or corrupted/tampered ciphertext.');
+          }
+        }
+
+        if (method === 'chacha20') {
+          if (!hasSubtleCrypto) throw new Error('Web Crypto API unavailable.');
+          if (!password) throw new Error('Enter the decryption password.');
+          if (payloadBytes.length < 1 + 16 + 12 + 16) throw new Error('ChaCha20-Poly1305 payload is truncated.');
+          const salt = payloadBytes.subarray(1, 17);
+          const nonce = payloadBytes.subarray(17, 29);
+          const ctWithTag = payloadBytes.subarray(29);
+          const key32 = await derivePbkdf2Bits(password, salt, 'SHA-256', 256);
+          const ptBytes = chacha20Poly1305Decrypt(key32, nonce, ctWithTag);
+          return textDecoder.decode(ptBytes);
+        }
+
+        if (method === 'rsa-hybrid') {
+          if (!hasSubtleCrypto) throw new Error('Web Crypto API unavailable.');
+          if (!rsaPrivatePem || !rsaPrivatePem.trim()) throw new Error('Paste the recipient PKCS#8 private key PEM.');
+          if (payloadBytes.length < 1 + 2 + 12 + 16) throw new Error('RSA hybrid payload is truncated.');
+          const wrappedLen = new DataView(payloadBytes.buffer, payloadBytes.byteOffset + 1, 2).getUint16(0, false);
+          const wrappedStart = 3;
+          const wrappedEnd = wrappedStart + wrappedLen;
+          if (payloadBytes.length < wrappedEnd + 12 + 16) throw new Error('RSA hybrid wrapped key or ciphertext is truncated.');
+          const wrappedKey = payloadBytes.subarray(wrappedStart, wrappedEnd);
+          const iv = payloadBytes.subarray(wrappedEnd, wrappedEnd + 12);
+          const ct = payloadBytes.subarray(wrappedEnd + 12);
+
+          const privKeyDer = pemToArrayBuffer(rsaPrivatePem, 'PRIVATE KEY');
+          const rsaPrivKey = await crypto.subtle.importKey(
+            'pkcs8',
+            privKeyDer,
+            { name: 'RSA-OAEP', hash: 'SHA-256' },
+            false,
+            ['decrypt']
+          );
+          let aesRawKey;
+          try {
+            aesRawKey = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, rsaPrivKey, wrappedKey);
+          } catch {
+            throw new Error('RSA-OAEP key unwrap failed: wrong private key or corrupted payload.');
+          }
+          const aesKey = await crypto.subtle.importKey('raw', aesRawKey, 'AES-GCM', false, ['decrypt']);
+          try {
+            const ptBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
+            return textDecoder.decode(ptBuf);
+          } catch {
+            throw new Error('AES-GCM payload verification failed: ciphertext was modified.');
+          }
+        }
+
+        if (method === 'aes-ctr-hmac') {
+          if (!hasSubtleCrypto) throw new Error('Web Crypto API unavailable.');
+          if (!password) throw new Error('Enter the decryption password.');
+          if (payloadBytes.length < 1 + 16 + 16 + 32) throw new Error('AES-256-CTR + HMAC payload is truncated.');
+          const macStart = payloadBytes.length - 32;
+          const signedPart = payloadBytes.subarray(0, macStart);
+          const givenMac = payloadBytes.subarray(macStart);
+          const salt = payloadBytes.subarray(1, 17);
+          const iv = payloadBytes.subarray(17, 33);
+          const ct = payloadBytes.subarray(33, macStart);
+
+          const keyMaterial = await derivePbkdf2Bits(password, salt, 'SHA-512', 512);
+          const encKeyBytes = keyMaterial.subarray(0, 32);
+          const macKeyBytes = keyMaterial.subarray(32, 64);
+
+          const hmacKey = await crypto.subtle.importKey('raw', macKeyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+          const validMac = await crypto.subtle.verify('HMAC', hmacKey, givenMac, signedPart);
+          if (!validMac) {
+            throw new Error('HMAC verification failed: wrong password or tampered ciphertext.');
+          }
+
+          const ctrKey = await crypto.subtle.importKey('raw', encKeyBytes, 'AES-CTR', false, ['decrypt']);
+          const ptBuf = await crypto.subtle.decrypt({ name: 'AES-CTR', counter: iv, length: 64 }, ctrKey, ct);
+          return textDecoder.decode(ptBuf);
+        }
+
+        if (method === 'xor-vigenere') {
+          if (!password) throw new Error('Enter the decryption password.');
+          if (payloadBytes.length < 1 + 8) throw new Error('XOR + Vigenère payload is truncated.');
+          const salt = payloadBytes.subarray(1, 9);
+          const streamIn = payloadBytes.subarray(9);
+
+          const shiftedBytes = new Uint8Array(streamIn.length);
+          let blockIdx = 0;
+          let keystream = new Uint8Array(0);
+          for (let i = 0; i < streamIn.length; i++) {
+            if (i % 32 === 0) {
+              const seed = concatBytes(textEncoder.encode(password), salt, new Uint8Array([blockIdx & 0xff, (blockIdx >>> 8) & 0xff]));
+              const digestBuf = await crypto.subtle.digest('SHA-256', seed);
+              keystream = new Uint8Array(digestBuf);
+              blockIdx++;
+            }
+            shiftedBytes[i] = streamIn[i] ^ keystream[i % 32];
+          }
+
+          const shiftedStr = textDecoder.decode(shiftedBytes);
+          const shiftedCodepoints = Array.from(shiftedStr).map(ch => ch.codePointAt(0));
+          const keyCodepoints = Array.from(password).map(ch => ch.codePointAt(0));
+          const restored = shiftedCodepoints.map((cp, idx) => {
+            const k = keyCodepoints[idx % keyCodepoints.length];
+            const val = (cp - k - salt[idx % salt.length]) % 0x110000;
+            return val < 0 ? val + 0x110000 : val;
+          });
+          return String.fromCodePoint(...restored);
+        }
+
+        if (method === 'web-aes-256-cbc') {
+          if (!hasSubtleCrypto) throw new Error('Web Crypto API unavailable.');
+          if (!password) throw new Error('Enter the decryption password.');
+          const ivMatch = manualRecipe.match(/IV \(Hex\):\s*([0-9a-fA-F]{32})/);
+          const saltMatch = manualRecipe.match(/Salt \(Hex\):\s*([0-9a-fA-F]{32})/);
+          const iterMatch = manualRecipe.match(/PBKDF2:\s*SHA-256,\s*(\d+)\s*iterations/);
+          if (!ivMatch || !saltMatch) {
+            throw new Error('Paste the Decryptor Recipe (containing IV (Hex) and Salt (Hex)) into the payload/recipe box to decrypt Universal Web AES-256-CBC.');
+          }
+          const iv = hexToUint8Array(ivMatch[1]);
+          const salt = hexToUint8Array(saltMatch[1]);
+          const prevIters = pbkdf2Iterations;
+          if (iterMatch) pbkdf2Iterations = parseInt(iterMatch[1], 10) || pbkdf2Iterations;
+          try {
+            const keyBytes = await derivePbkdf2Bits(password, salt, 'SHA-256', 256);
+            const cbcKey = await crypto.subtle.importKey('raw', keyBytes, 'AES-CBC', false, ['decrypt']);
+            const ptBuf = await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, cbcKey, payloadBytes);
+            return textDecoder.decode(ptBuf);
+          } catch {
+            throw new Error('AES-256-CBC decryption failed: check password, IV, Salt, or ciphertext.');
+          } finally {
+            pbkdf2Iterations = prevIters;
+          }
+        }
+
+        throw new Error('Unsupported decryption cipher.');
+      }
+
+      // -------------------- SHA Hash Lab & Avalanche --------------------
+      function formatDigest(bytes, formatMode) {
+        if (formatMode === 'base64') return uint8ArrayToBase64(bytes);
+        if (formatMode === 'hex-upper') return uint8ArrayToHex(bytes, true);
+        return uint8ArrayToHex(bytes, false);
+      }
+
+      function computeAvalancheBits(prevBytes, currBytes) {
+        if (!prevBytes || !currBytes || prevBytes.length !== currBytes.length) return null;
+        let flipped = 0;
+        const totalBits = currBytes.length * 8;
+        for (let i = 0; i < currBytes.length; i++) {
+          let xor = prevBytes[i] ^ currBytes[i];
+          while (xor) {
+            flipped += xor & 1;
+            xor >>>= 1;
+          }
+        }
+        return { flipped, totalBits, pct: ((flipped / totalBits) * 100).toFixed(1) };
+      }
+
+      async function updateShaLab() {
+        if (!els.shaInput || !els.digestSha256) return;
+        const rawInput = els.shaInput.value;
+        const saltInput = els.shaSalt ? els.shaSalt.value : '';
+        const formatMode = els.shaFormat ? els.shaFormat.value : 'hex-lower';
+
+        let payloadBytes;
+        let displayStatsStr;
+        if (attachedShaFileBytes) {
+          const saltBytes = saltInput ? textEncoder.encode(saltInput) : new Uint8Array(0);
+          payloadBytes = concatBytes(saltBytes, attachedShaFileBytes);
+          displayStatsStr = `File: ${attachedShaFileName} (${attachedShaFileBytes.length.toLocaleString()} bytes)`;
+        } else {
+          const combinedPayload = saltInput ? `${saltInput}${rawInput}` : rawInput;
+          payloadBytes = textEncoder.encode(combinedPayload);
+          const chars = Array.from(combinedPayload).length;
+          displayStatsStr = `${chars.toLocaleString()} ${chars === 1 ? 'char' : 'chars'} • ${payloadBytes.length.toLocaleString()} ${payloadBytes.length === 1 ? 'byte' : 'bytes'}`;
+        }
+
+        if (els.shaInputStats) els.shaInputStats.textContent = displayStatsStr;
+
+        const sha3Bytes = sha3_256Bytes(payloadBytes);
+        if (els.digestSha3256) els.digestSha3256.textContent = formatDigest(sha3Bytes, formatMode);
+
+        if (hasSubtleCrypto) {
+          const [b256, b384, b512, b1] = await Promise.all([
+            crypto.subtle.digest('SHA-256', payloadBytes),
+            crypto.subtle.digest('SHA-384', payloadBytes),
+            crypto.subtle.digest('SHA-512', payloadBytes),
+            crypto.subtle.digest('SHA-1', payloadBytes),
+          ]);
+          const u256 = new Uint8Array(b256);
+          els.digestSha256.textContent = formatDigest(u256, formatMode);
+          if (els.digestSha384) els.digestSha384.textContent = formatDigest(new Uint8Array(b384), formatMode);
+          if (els.digestSha512) els.digestSha512.textContent = formatDigest(new Uint8Array(b512), formatMode);
+          if (els.digestSha1) els.digestSha1.textContent = formatDigest(new Uint8Array(b1), formatMode);
+
+          if (baselineSha256Bytes) {
+            const diff = computeAvalancheBits(baselineSha256Bytes, u256);
+            if (diff && els.avalanchePctBadge && els.avalancheBar && els.avalancheDesc) {
+              els.avalanchePctBadge.textContent = `${diff.pct}% flipped`;
+              els.avalancheBar.style.width = `${diff.pct}%`;
+              els.avalancheDesc.textContent = `${diff.flipped} of ${diff.totalBits} SHA-256 bits changed vs. previous input.`;
+            }
+          }
+          baselineSha256Bytes = u256;
+
+          if (els.shaHmacToggle && els.shaHmacToggle.checked) {
+            const hmacSecret = els.shaHmacKey ? els.shaHmacKey.value : '';
+            const keyData = textEncoder.encode(hmacSecret);
+            const [k256, k512] = await Promise.all([
+              crypto.subtle.importKey('raw', keyData, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']),
+              crypto.subtle.importKey('raw', keyData, { name: 'HMAC', hash: 'SHA-512' }, false, ['sign']),
+            ]);
+            const [m256, m512] = await Promise.all([
+              crypto.subtle.sign('HMAC', k256, payloadBytes),
+              crypto.subtle.sign('HMAC', k512, payloadBytes),
+            ]);
+            if (els.digestHmac256) els.digestHmac256.textContent = formatDigest(new Uint8Array(m256), formatMode);
+            if (els.digestHmac512) els.digestHmac512.textContent = formatDigest(new Uint8Array(m512), formatMode);
+          }
+        }
+
+        evaluateDigestVerification();
+      }
+
+      function evaluateDigestVerification() {
+        if (!els.shaVerifyInput || !els.shaVerifyBadge) return;
+        const target = els.shaVerifyInput.value.trim().toLowerCase();
+        if (!target) {
+          els.shaVerifyBadge.textContent = 'Idle';
+          els.shaVerifyBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-zinc-800 text-zinc-400 border border-zinc-700';
+          return;
+        }
+        const candidates = [
+          els.digestSha256 && els.digestSha256.textContent,
+          els.digestSha3256 && els.digestSha3256.textContent,
+          els.digestSha384 && els.digestSha384.textContent,
+          els.digestSha512 && els.digestSha512.textContent,
+          els.digestSha1 && els.digestSha1.textContent,
+          els.digestHmac256 && els.digestHmac256.textContent,
+          els.digestHmac512 && els.digestHmac512.textContent,
+        ]
+          .filter(Boolean)
+          .map(s => s.trim().toLowerCase());
+
+        if (candidates.includes(target)) {
+          els.shaVerifyBadge.textContent = 'MATCH';
+          els.shaVerifyBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        } else {
+          els.shaVerifyBadge.textContent = 'NO MATCH';
+          els.shaVerifyBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-rose-950/70 text-rose-300 border border-rose-500/40';
+        }
+      }
+
+      function wipeSensitiveFields() {
+        if (els.encryptInput) els.encryptInput.value = '';
+        if (els.encryptPassword) els.encryptPassword.value = '';
+        if (els.encryptOutput) els.encryptOutput.value = '';
+        if (els.decryptInput) els.decryptInput.value = '';
+        if (els.decryptPassword) els.decryptPassword.value = '';
+        if (els.decryptOutput) els.decryptOutput.value = '';
+        if (els.decryptRsaPrivate) els.decryptRsaPrivate.value = '';
+        if (els.generatedRsaPrivatePreview) els.generatedRsaPrivatePreview.value = '';
+        if (els.qrOutputBox) els.qrOutputBox.classList.add('hidden');
+        if (els.webRecipeBox) els.webRecipeBox.classList.add('hidden');
+        attachedEncryptFile = null;
+        attachedDecryptFile = null;
+        lastRestoredFileMeta = null;
+        if (els.encryptFileStatus) els.encryptFileStatus.textContent = 'Drop a file here or choose a file to encrypt (.enc)';
+        if (els.decryptFileStatus) els.decryptFileStatus.textContent = 'Drop a file or choose an encrypted (.enc) file to unlock';
+        updateUtf8Stats('', els.encryptInputStats);
+        updateEncryptOutputStats();
+        updatePasswordStrength();
+        inspectDecryptPayloadHeader();
+        showBanner('success', 'Wiped sensitive message, password, key, and output fields.');
+      }
+
+      async function runSelfTestAndBenchmark() {
+        if (!els.selftestOutput) return;
+        els.selftestOutput.classList.remove('hidden');
+        els.selftestOutput.innerHTML = '<div class="text-purple-300">Running cipher round-trips &amp; hash benchmark...</div>';
+
+        const sample = 'CipherVault Test #42 • € • 🚀';
+        const samplePw = 'Benchmark-Key-2026!@#';
+        const lines = [];
+
+        for (const method of ['openssl-aes-256-cbc', 'aes-gcm', 'chacha20', 'aes-ctr-hmac', 'xor-vigenere']) {
+          const t0 = performance.now();
+          const res = await encryptWithMethod(method, sample, samplePw, '');
+          const ct = res.bytes || res;
+          const pt = await decryptWithMethod(method, ct, samplePw, '');
+          const ms = (performance.now() - t0).toFixed(1);
+          lines.push(`<div>${pt === sample ? '✓' : '✗'} ${METHOD_META[method].name}: round-trip ${pt === sample ? 'OK' : 'FAIL'} (${ms} ms, ${ct.length} B)</div>`);
+        }
+
+        if (hasSubtleCrypto) {
+          const tHash0 = performance.now();
+          const data = textEncoder.encode(sample);
+          for (let i = 0; i < 200; i++) {
+            await crypto.subtle.digest('SHA-256', data);
+          }
+          const hashMs = (performance.now() - tHash0).toFixed(1);
+          lines.push(`<div>✓ SHA-256 x200 iterations: ${hashMs} ms</div>`);
+        }
+
+        els.selftestOutput.innerHTML = lines.join('');
+      }
+
+      // -------------------- Event Bindings --------------------
+      on(els.toggleCompareBtn, 'click', () => {
+        const isHidden = els.compareDrawer.classList.contains('hidden');
+        els.compareDrawer.classList.toggle('hidden', !isHidden);
+        els.toggleCompareBtn.setAttribute('aria-expanded', String(isHidden));
+      });
+
+      on(els.closeCompareBtn, 'click', () => {
+        els.compareDrawer.classList.add('hidden');
+        els.toggleCompareBtn.setAttribute('aria-expanded', 'false');
+      });
+
+      on(els.runSelftestBtn, 'click', runSelfTestAndBenchmark);
+      on(els.tabEncrypt, 'click', () => switchTab('encrypt'));
+      on(els.tabDecrypt, 'click', () => switchTab('decrypt'));
+      on(els.tabSha, 'click', () => switchTab('sha'));
+      on(els.statusClose, 'click', hideBanner);
+
+      on(els.shaInput, 'input', () => {
+        attachedShaFileBytes = null;
+        attachedShaFileName = '';
+        if (els.shaFileStatus) els.shaFileStatus.textContent = 'Drop any file or choose a file to hash its raw bytes';
+        if (els.shaFileClearBtn) els.shaFileClearBtn.classList.add('hidden');
+        updateShaLab();
+      });
+      on(els.shaFormat, 'change', updateShaLab);
+      on(els.shaSalt, 'input', updateShaLab);
+      on(els.shaHmacKey, 'input', updateShaLab);
+      on(els.shaVerifyInput, 'input', evaluateDigestVerification);
+
+      function handleShaFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          attachedShaFileBytes = new Uint8Array(reader.result);
+          attachedShaFileName = file.name;
+          if (els.shaFileStatus) els.shaFileStatus.textContent = `${file.name} (${file.size.toLocaleString()} bytes)`;
+          if (els.shaFileClearBtn) els.shaFileClearBtn.classList.remove('hidden');
+          baselineSha256Bytes = null;
+          updateShaLab();
+          showBanner('success', `Loaded ${file.name} into SHA Hash Lab.`);
+        };
+        reader.onerror = () => showBanner('error', `Failed to read ${file.name}.`);
+        reader.readAsArrayBuffer(file);
+      }
+
+      on(els.shaFileInput, 'change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (f) handleShaFile(f);
+      });
+      bindDropzone(els.shaDropzone, handleShaFile);
+      on(els.shaFileClearBtn, 'click', () => {
+        attachedShaFileBytes = null;
+        attachedShaFileName = '';
+        if (els.shaFileInput) els.shaFileInput.value = '';
+        if (els.shaFileStatus) els.shaFileStatus.textContent = 'Drop any file or choose a file to hash its raw bytes';
+        if (els.shaFileClearBtn) els.shaFileClearBtn.classList.add('hidden');
+        updateShaLab();
+      });
+
+      on(els.shaClearBtn, 'click', () => {
+        if (els.shaInput) els.shaInput.value = '';
+        attachedShaFileBytes = null;
+        attachedShaFileName = '';
+        if (els.shaFileStatus) els.shaFileStatus.textContent = 'Drop any file or choose a file to hash its raw bytes';
+        if (els.shaFileClearBtn) els.shaFileClearBtn.classList.add('hidden');
+        baselineSha256Bytes = null;
+        updateShaLab();
+        if (els.shaInput) els.shaInput.focus();
+      });
+
+      on(els.shaGenSaltBtn, 'click', () => {
+        const randomSalt = uint8ArrayToHex(crypto.getRandomValues(new Uint8Array(16)));
+        if (els.shaSalt) els.shaSalt.value = randomSalt;
+        baselineSha256Bytes = null;
+        updateShaLab();
+      });
+
+      on(els.shaClearSaltBtn, 'click', () => {
+        if (els.shaSalt) els.shaSalt.value = '';
+        baselineSha256Bytes = null;
+        updateShaLab();
+      });
+
+      on(els.shaHmacToggle, 'change', () => {
+        const enabled = !!(els.shaHmacToggle && els.shaHmacToggle.checked);
+        if (els.shaHmacKeyWrap) els.shaHmacKeyWrap.classList.toggle('hidden', !enabled);
+        if (els.hmacResultsContainer) els.hmacResultsContainer.classList.toggle('hidden', !enabled);
+        updateShaLab();
+      });
+
+      document.querySelectorAll('.copy-digest-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-copy-digest');
+          const targetEl = document.getElementById(targetId);
+          if (targetEl) copyTextToClipboard(targetEl.textContent, btn, 'Copy');
+        });
+      });
+
+      on(els.encryptMethod, 'change', syncEncryptMethodUI);
+      on(els.pbkdf2IterationsSelect, 'change', () => {
+        pbkdf2Iterations = parseInt(els.pbkdf2IterationsSelect.value, 10) || 310000;
+        syncEncryptMethodUI();
+      });
+      on(els.encryptPassword, 'input', updatePasswordStrength);
+      on(els.encryptInput, 'input', () => updateUtf8Stats(els.encryptInput.value, els.encryptInputStats));
+
+      function handleEncryptFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          attachedEncryptFile = { name: file.name, bytes: new Uint8Array(reader.result) };
+          if (els.encryptFileStatus) els.encryptFileStatus.textContent = `Attached: ${file.name} (${file.size.toLocaleString()} bytes)`;
+          if (els.encryptFileClearBtn) els.encryptFileClearBtn.classList.remove('hidden');
+          showBanner('success', `Attached "${file.name}" for encryption.`);
+        };
+        reader.onerror = () => showBanner('error', `Could not read "${file.name}".`);
+        reader.readAsArrayBuffer(file);
+      }
+
+      on(els.encryptFileInput, 'change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (f) handleEncryptFile(f);
+      });
+      bindDropzone(els.encryptDropzone, handleEncryptFile);
+      on(els.encryptFileClearBtn, 'click', () => {
+        attachedEncryptFile = null;
+        if (els.encryptFileInput) els.encryptFileInput.value = '';
+        if (els.encryptFileStatus) els.encryptFileStatus.textContent = 'Drop a file here or choose a file to encrypt (.enc)';
+        if (els.encryptFileClearBtn) els.encryptFileClearBtn.classList.add('hidden');
+      });
+
+      on(els.encryptClearBtn, 'click', () => {
+        if (els.encryptInput) {
+          els.encryptInput.value = '';
+          els.encryptInput.focus();
+        }
+        updateUtf8Stats('', els.encryptInputStats);
+      });
+
+      on(els.toggleEncryptPass, 'click', () => {
+        if (!els.encryptPassword) return;
+        const show = els.encryptPassword.type === 'password';
+        els.encryptPassword.type = show ? 'text' : 'password';
+        if (els.toggleEncryptPass) els.toggleEncryptPass.textContent = show ? 'Hide' : 'Show';
+      });
+
+      on(els.generatePassBtn, 'click', generateStrongPassphrase);
+      on(els.copyGenPassBtn, 'click', () => {
+        if (els.encryptPassword) copyTextToClipboard(els.encryptPassword.value, els.copyGenPassBtn, 'Copy Key');
+      });
+
+      on(els.generateRsaBtn, 'click', generateRsaKeypair);
+      on(els.copyPubPemBtn, 'click', () => {
+        if (els.encryptRsaPublic) copyTextToClipboard(els.encryptRsaPublic.value, els.copyPubPemBtn, 'Copy Public');
+      });
+      on(els.downloadPubPemBtn, 'click', () => {
+        if (!els.encryptRsaPublic || !els.encryptRsaPublic.value.trim()) {
+          showBanner('error', 'No public key to download yet.');
+          return;
+        }
+        downloadTextFile('ciphervault-public.pem', els.encryptRsaPublic.value.trim());
+      });
+      on(els.copyPrivPemBtn, 'click', () => {
+        if (els.generatedRsaPrivatePreview) copyTextToClipboard(els.generatedRsaPrivatePreview.value, els.copyPrivPemBtn, 'Copy Private Key');
+      });
+      on(els.downloadPrivPemBtn, 'click', () => {
+        if (!els.generatedRsaPrivatePreview || !els.generatedRsaPrivatePreview.value.trim()) {
+          showBanner('error', 'No generated private key to download yet.');
+          return;
+        }
+        downloadTextFile('ciphervault-private.pem', els.generatedRsaPrivatePreview.value.trim());
+      });
+      on(els.copyWebRecipeBtn, 'click', () => {
+        if (els.webRecipeText) copyTextToClipboard(els.webRecipeText.textContent, els.copyWebRecipeBtn, 'Copy Recipe');
+      });
+
+      on(els.encryptActionBtn, 'click', async () => {
+        hideBanner();
+        const plaintext = els.encryptInput ? els.encryptInput.value : '';
+        if (!plaintext && !attachedEncryptFile) {
+          showBanner('error', 'Please enter a message or attach a file to encrypt.');
+          if (els.encryptInput) els.encryptInput.focus();
+          return;
+        }
+
+        const method = els.encryptMethod.value;
+        const encoding = els.encryptEncoding.value;
+        const password = els.encryptPassword ? els.encryptPassword.value : '';
+        const rsaPublicPem = els.encryptRsaPublic ? els.encryptRsaPublic.value : '';
+
+        els.encryptActionBtn.disabled = true;
+        try {
+          const t0 = performance.now();
+          let encResult;
+          if (attachedEncryptFile) {
+            const containerBytes = packFilePayload(attachedEncryptFile.name, attachedEncryptFile.bytes);
+            const b64Container = uint8ArrayToBase64(containerBytes);
+            encResult = await encryptWithMethod(method, `CVF1_B64:${b64Container}`, password, rsaPublicPem);
+          } else {
+            encResult = await encryptWithMethod(method, plaintext, password, rsaPublicPem);
+          }
+
+          const packedBytes = encResult.bytes || encResult;
+          const recipeText = encResult.recipe || '';
+          const encoded = encResult.encodedOverride || encodeCiphertext(packedBytes, encoding);
+          const elapsed = (performance.now() - t0).toFixed(1);
+
+          if (els.encryptOutput) els.encryptOutput.value = encoded;
+          if (els.webRecipeBox && els.webRecipeText) {
+            if (recipeText) {
+              els.webRecipeText.textContent = method === 'web-aes-256-cbc'
+                ? `${recipeText}\nCiphertext (${encoding.toUpperCase()}): ${encoded}`
+                : recipeText;
+              els.webRecipeBox.classList.remove('hidden');
+            } else {
+              els.webRecipeText.textContent = '';
+              els.webRecipeBox.classList.add('hidden');
+            }
+          }
+          if (els.qrOutputBox) els.qrOutputBox.classList.add('hidden');
+          updateEncryptOutputStats();
+          if (els.encryptSpeedBadge) {
+            els.encryptSpeedBadge.textContent = `${elapsed} ms`;
+            els.encryptSpeedBadge.classList.remove('hidden');
+          }
+
+          if (attachedEncryptFile) {
+            downloadBinaryFile(`${attachedEncryptFile.name}.enc`, textEncoder.encode(encoded));
+          }
+
+          if (password && method !== 'rsa-hybrid' && els.decryptPassword) {
+            els.decryptPassword.value = password;
+          }
+
+          showBanner('success', `Encrypted with ${METHOD_META[method].name} in ${elapsed} ms.`);
+        } catch (err) {
+          showBanner('error', err.message || 'Encryption failed.');
+        } finally {
+          els.encryptActionBtn.disabled = false;
+        }
+      });
+
+      on(els.qrEncryptedBtn, 'click', () => {
+        const payload = els.encryptOutput ? els.encryptOutput.value.trim() : '';
+        if (!payload) {
+          showBanner('error', 'Encrypt a short message first to generate a QR code.');
+          return;
+        }
+        const res = renderSimpleQrCanvas(payload);
+        if (!res || !res.ok) {
+          showBanner('error', (res && res.reason) || 'Unable to generate QR code.');
+          return;
+        }
+        if (els.qrStatusMeta) els.qrStatusMeta.textContent = `${res.byteCount} UTF-8 bytes encoded into QR matrix.`;
+        if (els.qrOutputBox) els.qrOutputBox.classList.remove('hidden');
+        showBanner('success', 'Generated QR code for encrypted payload.');
+      });
+
+      on(els.qrCloseBtn, 'click', () => {
+        if (els.qrOutputBox) els.qrOutputBox.classList.add('hidden');
+      });
+
+      on(els.wipeSensitiveBtn, 'click', wipeSensitiveFields);
+
+      on(els.copyEncryptedBtn, 'click', () => {
+        if (!els.encryptOutput || !els.encryptOutput.value) {
+          showBanner('error', 'Nothing to copy—encrypt a message first.');
+          return;
+        }
+        copyTextToClipboard(els.encryptOutput.value, els.copyEncryptedLabel, 'Copy Encrypted Text');
+      });
+
+      on(els.sendToDecryptBtn, 'click', () => {
+        const payload = els.encryptOutput ? els.encryptOutput.value.trim() : '';
+        if (!payload) {
+          showBanner('error', 'Encrypt a message first before sending it to Decrypt.');
+          return;
+        }
+        if (els.decryptInput) els.decryptInput.value = payload;
+        if (els.decryptMethod) els.decryptMethod.value = 'auto';
+        syncDecryptKeyUI('auto');
+        inspectDecryptPayloadHeader();
+        switchTab('decrypt');
+        showBanner('success', 'Payload transferred to Decrypt tab with Auto-Detect enabled.');
+      });
+
+      on(els.decryptMethod, 'change', () => syncDecryptKeyUI());
+      on(els.decryptInput, 'input', inspectDecryptPayloadHeader);
+
+      function handleDecryptFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const textContent = textDecoder.decode(new Uint8Array(reader.result));
+          attachedDecryptFile = file.name;
+          if (els.decryptInput) els.decryptInput.value = textContent.trim();
+          if (els.decryptFileStatus) els.decryptFileStatus.textContent = `Loaded: ${file.name} (${file.size.toLocaleString()} bytes)`;
+          if (els.decryptFileClearBtn) els.decryptFileClearBtn.classList.remove('hidden');
+          inspectDecryptPayloadHeader();
+          showBanner('success', `Loaded "${file.name}" into Decrypt input.`);
+        };
+        reader.onerror = () => showBanner('error', `Could not read "${file.name}".`);
+        reader.readAsArrayBuffer(file);
+      }
+
+      on(els.decryptFileInput, 'change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (f) handleDecryptFile(f);
+      });
+      bindDropzone(els.decryptDropzone, handleDecryptFile);
+      on(els.decryptFileClearBtn, 'click', () => {
+        attachedDecryptFile = null;
+        if (els.decryptFileInput) els.decryptFileInput.value = '';
+        if (els.decryptFileStatus) els.decryptFileStatus.textContent = 'Drop a file or choose an encrypted (.enc) file to unlock';
+        if (els.decryptFileClearBtn) els.decryptFileClearBtn.classList.add('hidden');
+      });
+
+      on(els.decryptClearBtn, 'click', () => {
+        if (els.decryptInput) {
+          els.decryptInput.value = '';
+          els.decryptInput.focus();
+        }
+        inspectDecryptPayloadHeader();
+      });
+
+      on(els.toggleDecryptPass, 'click', () => {
+        if (!els.decryptPassword) return;
+        const show = els.decryptPassword.type === 'password';
+        els.decryptPassword.type = show ? 'text' : 'password';
+        if (els.toggleDecryptPass) els.toggleDecryptPass.textContent = show ? 'Hide' : 'Show';
+      });
+
+      on(els.decryptActionBtn, 'click', async () => {
+        hideBanner();
+        const rawPayload = els.decryptInput ? els.decryptInput.value.trim() : '';
+        if (!rawPayload) {
+          showBanner('error', 'Please paste an encrypted payload to decrypt.');
+          if (els.decryptInput) els.decryptInput.focus();
+          return;
+        }
+
+        els.decryptActionBtn.disabled = true;
+        lastRestoredFileMeta = null;
+        if (els.downloadDecryptedBtn) els.downloadDecryptedBtn.classList.add('hidden');
+
+        try {
+          const t0 = performance.now();
+          const { bytes } = decodeCiphertextAuto(rawPayload);
+
+          let chosenMethod = els.decryptMethod ? els.decryptMethod.value : 'auto';
+          if (chosenMethod === 'auto') {
+            if (isOpenSslSaltedBytes(bytes)) {
+              chosenMethod = 'openssl-aes-256-cbc';
+            } else {
+              chosenMethod = REVERSE_VERSION_MAP[bytes[0]];
+              if (!chosenMethod) {
+                throw new Error(`Unrecognized cipher version header byte: 0x${bytes[0].toString(16).padStart(2, '0')}.`);
+              }
+            }
+          }
+
+          const plaintext = await decryptWithMethod(
+            chosenMethod,
+            bytes,
+            els.decryptPassword ? els.decryptPassword.value : '',
+            els.decryptRsaPrivate ? els.decryptRsaPrivate.value : '',
+            rawPayload
+          );
+          const elapsed = (performance.now() - t0).toFixed(1);
+
+          if (plaintext.startsWith('CVF1_B64:')) {
+            const containerBytes = base64ToUint8Array(plaintext.slice('CVF1_B64:'.length));
+            const unpacked = maybeUnpackFileBytes(containerBytes);
+            if (unpacked.isFile) {
+              lastRestoredFileMeta = { filename: unpacked.filename, bytes: unpacked.bytes };
+              if (els.downloadDecryptedLabel) els.downloadDecryptedLabel.textContent = `Download ${unpacked.filename}`;
+              if (els.downloadDecryptedBtn) els.downloadDecryptedBtn.classList.remove('hidden');
+              if (els.decryptOutput) {
+                els.decryptOutput.value = `[Restored File: ${unpacked.filename} • ${unpacked.bytes.length.toLocaleString()} bytes]\nClick "Download ${unpacked.filename}" below to save.`;
+              }
+            } else if (els.decryptOutput) {
+              els.decryptOutput.value = plaintext;
+            }
+          } else if (els.decryptOutput) {
+            els.decryptOutput.value = plaintext;
+          }
+
+          updateUtf8Stats(els.decryptOutput ? els.decryptOutput.value : '', els.decryptOutputStats);
+          if (els.decryptSpeedBadge) {
+            els.decryptSpeedBadge.textContent = `${elapsed} ms`;
+            els.decryptSpeedBadge.classList.remove('hidden');
+          }
+
+          showBanner('success', `Decrypted & verified with ${METHOD_META[chosenMethod].name} in ${elapsed} ms.`);
+        } catch (err) {
+          if (els.decryptOutput) els.decryptOutput.value = '';
+          updateUtf8Stats('', els.decryptOutputStats);
+          if (els.decryptSpeedBadge) els.decryptSpeedBadge.classList.add('hidden');
+          showBanner('error', err.message || 'Decryption failed.');
+        } finally {
+          els.decryptActionBtn.disabled = false;
+        }
+      });
+
+      on(els.downloadDecryptedBtn, 'click', () => {
+        if (!lastRestoredFileMeta) {
+          showBanner('error', 'No restored binary file available to download.');
+          return;
+        }
+        downloadBinaryFile(lastRestoredFileMeta.filename, lastRestoredFileMeta.bytes);
+      });
+
+      on(els.copyDecryptedBtn, 'click', () => {
+        if (!els.decryptOutput || !els.decryptOutput.value) {
+          showBanner('error', 'Nothing to copy—decrypt a message first.');
+          return;
+        }
+        copyTextToClipboard(els.decryptOutput.value, els.copyDecryptedLabel, 'Copy Decrypted Text');
+      });
+
+      if (!hasSubtleCrypto) {
+        showBanner('error', 'Web Crypto API unavailable. Use a modern browser or HTTPS/localhost.');
+      }
+      syncEncryptMethodUI();
+      syncDecryptKeyUI();
+      updatePasswordStrength();
+      inspectDecryptPayloadHeader();
+      updateShaLab();
+    })();
+  </script>
+</body>
+</html>
