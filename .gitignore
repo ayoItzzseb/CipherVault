@@ -9,6 +9,9 @@ Desktop.ini
 *.swp
 *.swo
 
+# Node.js build dependencies
+node_modules/
+
 # Logs and temporary files
 *.log
 *.tmp

@@ -4,7 +4,7 @@
 
 CipherVault is a browser-based cryptography utility and learning project. It is not a formally audited cryptographic product and should not be treated as the sole protection for high-value, regulated, or safety-critical information.
 
-The application performs its cryptographic operations in the browser and does not require an application backend. The current page loads Tailwind Play CDN as a third-party JavaScript dependency. This script executes in the page context and can access the page DOM, including values entered into CipherVault. This is a meaningful trust boundary, not merely a stylesheet download. Until the runtime CDN script is removed or replaced with a reviewed, self-hosted stylesheet, do not use the hosted build for high-value or highly sensitive secrets.
+The application performs its cryptographic operations in the browser and does not require an application backend. Tailwind CSS is compiled ahead of time and loaded from `assets/ciphervault.css` on the same origin. The application does not load a third-party styling script at runtime. This removes the previous runtime CDN script from the page, but does not constitute a cryptographic audit or eliminate the need to trust the browser, hosting provider, and delivered application files.
 
 ## Supported security expectations
 

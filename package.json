@@ -1,0 +1,12 @@
+{
+  "name": "ciphervault",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Build tooling for CipherVault's self-hosted Tailwind stylesheet.",
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/input.css -o ./assets/ciphervault.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

@@ -1,4 +1,4 @@
-name: Validate CipherVault
+name: Build and validate CipherVault
 
 on:
   push:
@@ -11,9 +11,9 @@ permissions:
 
 jobs:
   validate:
-    name: Static repository checks
+    name: Build CSS and validate repository
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -21,5 +21,26 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install CSS build dependencies
+        id: dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            echo "bootstrap=true" >> "$GITHUB_OUTPUT"
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+            npm ci --no-audit --no-fund
+          fi
+      - name: Build self-hosted stylesheet
+        run: npm run build:css
       - name: Validate repository
         run: node scripts/validate.mjs
+      - name: Export first-build artifacts
+        if: steps.dependencies.outputs.bootstrap == 'true'
+        run: |
+          echo "CV_CSS_B64_BEGIN"
+          base64 -w0 assets/ciphervault.css
+          echo
+          echo "CV_LOCK_B64_BEGIN"
+          base64 -w0 package-lock.json
+          echo

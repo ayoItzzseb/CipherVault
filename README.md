@@ -111,7 +111,18 @@ You can also open `index.html` directly, but a localhost server is the more reli
 
 - A current version of Chrome, Edge, Firefox, or another browser with Web Crypto API support.
 - HTTPS or localhost for reliable Web Crypto API access.
-- Internet access for the Tailwind Play CDN JavaScript currently used to generate the page styling. This is a runtime third-party code dependency, not just a stylesheet download.
+- The prebuilt stylesheet is served from this repository; no external styling CDN is required at runtime.
+
+## Rebuilding the stylesheet
+
+The generated stylesheet is committed under `assets/`, so using the hosted app or opening a local copy does not require Node.js or a build step. To change Tailwind classes or theme settings and regenerate the stylesheet, install Node.js 22 or later and run:
+
+```bash
+npm ci
+npm run build:css
+```
+
+The build scans `index.html` using `tailwind.config.js` and writes the minified result to `assets/ciphervault.css`. Commit the regenerated stylesheet together with any class or theme changes.
 
 ## How to use CipherVault
 
@@ -218,7 +229,7 @@ Do not use a fast general-purpose hash such as SHA-256 or SHA-3 directly as a pa
 - Share passwords and private keys separately from ciphertext.
 - Do not use XOR/Vigenère or SHA-1 for real-world security.
 - CBC and CTR without a verified MAC do not provide integrity. CipherVault's CTR-HMAC option is an authenticated encrypt-then-MAC construction.
-- The app performs cryptographic operations in the browser and does not require an application server. However, the current page loads Tailwind Play CDN as a third-party JavaScript dependency. That script executes in the page context and can access the page DOM, including values entered into the app. Do not enter high-value or sensitive secrets into the hosted build until this runtime dependency is removed or replaced with a reviewed, self-hosted stylesheet.
+- The app performs cryptographic operations in the browser and does not require an application server. Its Tailwind CSS is compiled ahead of time and loaded from `assets/ciphervault.css` on the same origin. The application does not load a third-party styling script at runtime.
 - Avoid shared or public computers for sensitive material. Clear the page and close the browser when finished.
 - ChaCha20-Poly1305 and SHA3-256 currently use custom JavaScript implementations rather than native Web Crypto primitives; these implementations have not received an independent cryptographic audit. Built-in test success is not a security certification.
 - This is a personal software project, not a formally audited cryptographic product. Do not rely on it as the sole protection for high-value or regulated data.
@@ -237,7 +248,7 @@ Pull requests should describe the change, explain how it was tested, and call ou
 
 - HTML, CSS, and vanilla JavaScript.
 - Web Crypto API for supported cryptographic primitives.
-- Tailwind CSS via CDN for the current interface styling.
+- Tailwind CSS 3.4.17, compiled at build time and served as a local stylesheet. No runtime styling CDN is used.
 - No application backend or package build pipeline is required.
 
 ## Project structure

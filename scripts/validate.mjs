@@ -7,6 +7,16 @@ const root = resolve(import.meta.dirname, '..');
 const html = readFileSync(join(root, 'index.html'), 'utf8');
 const readme = readFileSync(join(root, 'README.md'), 'utf8');
 
+const stylesheet = html.match(/<link\\b[^>]*href=["']([^"']+\\.css)["']/i)?.[1];
+if (!stylesheet) fail('Local stylesheet link is missing');
+else if (/^(?:https?:)?\\/\\//i.test(stylesheet)) fail('Stylesheet must be self-hosted');
+else if (!existsSync(join(root, stylesheet))) fail('Local stylesheet file is missing: ' + stylesheet);
+else pass('Self-hosted stylesheet exists (' + stylesheet + ')');
+
+const externalScripts = [...html.matchAll(/<script\\b[^>]*src=["']([^"']+)["']/gi)].map((match) => match[1]);
+if (externalScripts.length) fail('External runtime scripts are not allowed: ' + externalScripts.join(', '));
+else pass('No external runtime scripts found');
+
 const errors = [];
 const pass = (message) => console.log('PASS  ' + message);
 const fail = (message) => errors.push(message);
