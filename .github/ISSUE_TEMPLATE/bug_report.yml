@@ -1,0 +1,68 @@
+name: Bug report
+description: Report a reproducible problem with CipherVault.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve CipherVault. Please use harmless test data only.
+        **Do not include passwords, private keys, real personal data, or sensitive ciphertext.**
+        For suspected security vulnerabilities, follow [SECURITY.md](../../SECURITY.md) instead of opening a public issue.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: A clear summary of the problem.
+      placeholder: Describe the unexpected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the steps using non-sensitive test data.
+      placeholder: |
+        1. Open...
+        2. Select...
+        3. Enter harmless sample data...
+        4. Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Encryption
+        - Decryption
+        - File handling
+        - SHA / HMAC lab
+        - OpenSSL compatibility
+        - Self-test / benchmark
+        - Layout / accessibility
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: e.g. Chrome 159 on Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Relevant error output
+      description: Remove secrets and personal information before pasting logs.
+      render: text
+    validations:
+      required: false
