@@ -16,31 +16,17 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Install CSS build dependencies
-        id: dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
-          else
-            echo "bootstrap=true" >> "$GITHUB_OUTPUT"
-            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-            npm ci --no-audit --no-fund
-          fi
+          cache: npm
+      - name: Install locked CSS build dependencies
+        run: npm ci --no-audit --no-fund
       - name: Build self-hosted stylesheet
         run: npm run build:css
       - name: Validate repository
         run: node scripts/validate.mjs
-      - name: Export first-build artifacts
-        if: steps.dependencies.outputs.bootstrap == 'true'
-        run: |
-          echo "CV_CSS_B64_BEGIN"
-          base64 -w0 assets/ciphervault.css
-          echo
-          echo "CV_LOCK_B64_BEGIN"
-          base64 -w0 package-lock.json
-          echo
+      - name: Verify generated stylesheet is committed
+        run: git diff --exit-code -- assets/ciphervault.css
