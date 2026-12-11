@@ -15,7 +15,6 @@
 <p align="center">
   <img alt="Build and validate" src="https://github.com/ayoItzzseb/CipherVault/actions/workflows/validate.yml/badge.svg?branch=main" />
   <img alt="Latest release" src="https://img.shields.io/github/v/release/ayoItzzseb/CipherVault?include_prereleases&label=release" />
-  <img alt="License" src="https://img.shields.io/badge/license-not%20specified-lightgrey" />
   <img alt="Platform" src="https://img.shields.io/badge/platform-browser-8b5cf6" />
   <img alt="Runtime" src="https://img.shields.io/badge/runtime-no%20backend-f97316" />
 </p>
